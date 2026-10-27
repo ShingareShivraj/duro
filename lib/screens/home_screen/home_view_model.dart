@@ -148,8 +148,6 @@ class HomeViewModel extends BaseViewModel {
   // ───────────────────────────────────────── INIT ─────────────────────────────────────────
   Future<void> initialize(BuildContext context) async {
     try {
-      final prefs = await _prefsInstance;
-
       final results = await Future.wait<dynamic>([
         _service.dashboard(selectedPeriod),
         _service.getEmpName(),
@@ -186,18 +184,18 @@ class HomeViewModel extends BaseViewModel {
         commissionLoading = false;
 
         isCheckedIn = _dashboard?.lastLogType == "IN";
-        territoryList = _dashboard?.territorylist ?? [];
-        selectedTerritory = prefs.getString("selected_territory");
-
-        if (selectedTerritory != null &&
-            !territoryList.contains(selectedTerritory)) {
-          selectedTerritory = null;
-          prefs.remove("selected_territory");
-        }
-
-
-        salesList = _dashboard?.salesPerson ?? [];
-        weekData = _weeklyData(salesList);
+        // HOME CLEANUP: Territory selection and Visit/Tour weekly analytics
+        // now live outside Home. Restore this block if those Home sections
+        // are enabled again.
+        // territoryList = _dashboard?.territorylist ?? [];
+        // selectedTerritory = prefs.getString("selected_territory");
+        // if (selectedTerritory != null &&
+        //     !territoryList.contains(selectedTerritory)) {
+        //   selectedTerritory = null;
+        //   prefs.remove("selected_territory");
+        // }
+        // salesList = _dashboard?.salesPerson ?? [];
+        // weekData = _weeklyData(salesList);
 
         _updateGreeting();
         isHide = _dashboard?.empName == null;
@@ -292,8 +290,8 @@ class HomeViewModel extends BaseViewModel {
     greeting = hour < 12
         ? "Good Morning"
         : hour < 17
-            ? "Good Afternoon"
-            : "Good Evening";
+        ? "Good Afternoon"
+        : "Good Evening";
   }
 
   // ───────────────────────────────────────── WEEK DATA ─────────────────────────────────────────
@@ -480,10 +478,11 @@ class HomeViewModel extends BaseViewModel {
 
       if (dashboardData != null) {
         _dashboard = dashboardData;
-        territoryList = dashboardData.territorylist ?? [];
-
-        salesList = dashboardData.salesPerson ?? [];
-        weekData = _weeklyData(salesList);
+        // HOME CLEANUP: no longer prepare territory and Visit/Tour analytics
+        // for Home. Restore these assignments with the related UI block.
+        // territoryList = dashboardData.territorylist ?? [];
+        // salesList = dashboardData.salesPerson ?? [];
+        // weekData = _weeklyData(salesList);
 
         isCheckedIn = dashboardData.lastLogType == "IN";
         _cachedSpendHours = null;
@@ -515,12 +514,12 @@ class HomeViewModel extends BaseViewModel {
 
   // ───────────────────────────────────────── CHECK-IN / OUT ─────────────────────────────────────────
   Future<bool> employeeLog(
-    String logType,
-    BuildContext context, {
-    required File photoFile,
-    String? meterReading,
-    required Position position,
-  }) async {
+      String logType,
+      BuildContext context, {
+        required File photoFile,
+        String? meterReading,
+        required Position position,
+      }) async {
     _setLoading(logType, true);
 
     try {
@@ -576,7 +575,7 @@ class HomeViewModel extends BaseViewModel {
       Navigator.pushNamedAndRemoveUntil(
         context,
         Routes.loginViewScreen,
-        (_) => false,
+            (_) => false,
       );
     }
   }

@@ -43,6 +43,11 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  // Reversible Home cleanup switches. Set either value to true when the
+  // corresponding legacy section is required on Home again.
+  static const bool _showCurrentAreaSelector = false;
+  static const bool _showLegacyHomeAnalytics = false;
+
   final ScrollController _leaderboardHorizontal = ScrollController();
   final ScrollController _leaderboardVertical = ScrollController();
 
@@ -156,7 +161,7 @@ class _HomePageState extends State<HomePage> {
                   child: CircleAvatar(
                     radius: 18,
                     backgroundColor:
-                        Theme.of(context).colorScheme.surfaceContainerHighest,
+                    Theme.of(context).colorScheme.surfaceContainerHighest,
                     child: Icon(
                       Icons.person_rounded,
                       size: 20,
@@ -180,7 +185,7 @@ class _HomePageState extends State<HomePage> {
                             borderRadius: BorderRadius.circular(12)),
                         title: const Text('Logout'),
                         content:
-                            const Text('Are you sure you want to log out?'),
+                        const Text('Are you sure you want to log out?'),
                         actions: [
                           TextButton(
                               onPressed: () => Navigator.of(context).pop(),
@@ -313,7 +318,7 @@ class _HomePageState extends State<HomePage> {
                                 ? "Employee $nextType successful"
                                 : "Failed to update log"),
                             backgroundColor:
-                                success ? Colors.green : Colors.red,
+                            success ? Colors.green : Colors.red,
                           ),
                         );
 
@@ -330,7 +335,7 @@ class _HomePageState extends State<HomePage> {
                       child: Text(
                         model.isCheckedIn ? "Day-Out" : "Day-In",
                         style:
-                            const TextStyle(color: Colors.white, fontSize: 16),
+                        const TextStyle(color: Colors.white, fontSize: 16),
                       ),
                     ),
                   ],
@@ -507,70 +512,75 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
 
-          const SizedBox(height: 16),
-
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: const [
-                    Icon(Icons.location_on, color: Colors.blueAccent),
-                    SizedBox(width: 8),
-                    Text(
-                      "Current Area",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  "Tap to change area",
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.black45,
+          // HOME CLEANUP: Current Area selection moved out of Home.
+          // Set `_showCurrentAreaSelector` to true to restore it.
+          if (_showCurrentAreaSelector) ...[
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
                   ),
-                ),
-                const SizedBox(height: 14),
-                CustomDropdownButton2(
-                  value: model.selectedTerritory,
-                  items: model.territoryList,
-                  hintText: 'Select Area / Territory',
-                  onChanged: (value) {
-                    if (value != null) {
-                      model.setSelectedTerritory(value);
-                    }
-                  },
-                  validator: (value) => (value == null || value.isEmpty)
-                      ? 'Please select an area'
-                      : null,
-                  labelText: '',
-                ),
-              ],
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: const [
+                      Icon(Icons.location_on, color: Colors.blueAccent),
+                      SizedBox(width: 8),
+                      Text(
+                        "Current Area",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    "Tap to change area",
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Colors.black45,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  CustomDropdownButton2(
+                    value: model.selectedTerritory,
+                    items: model.territoryList,
+                    hintText: 'Select Area / Territory',
+                    onChanged: (value) {
+                      if (value != null) {
+                        model.setSelectedTerritory(value);
+                      }
+                    },
+                    validator: (value) => (value == null || value.isEmpty)
+                        ? 'Please select an area'
+                        : null,
+                    labelText: '',
+                  ),
+                ],
+              ),
             ),
-          ),
 
-          const SizedBox(height: 24),
+            const SizedBox(height: 24),
+          ],
 
           // ---------------------------------------------------------
           // If NO Territory → Show Friendly Message, Hide Dashboard
           // ---------------------------------------------------------
-          if (model.selectedTerritory == null) ...[
+          // HOME CLEANUP: Territory is no longer required to display Home.
+          if (_showCurrentAreaSelector &&
+              model.selectedTerritory == null) ...[
             Center(
               child: Container(
                 padding: const EdgeInsets.all(20),
@@ -592,7 +602,7 @@ class _HomePageState extends State<HomePage> {
                       "Please select your Territory to continue",
                       textAlign: TextAlign.center,
                       style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                      TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -601,11 +611,12 @@ class _HomePageState extends State<HomePage> {
             SizedBox(height: 40),
           ] else ...[
             // Quick Actions + rest of dashboard content
+            const SizedBox(height: 10), // Space after Analytics
             const Text("Quick Actions",
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
             const SizedBox(height: 16),
             SizedBox(
-              height: 120, // adjust based on your card height
+              height: 104, // adjust based on your card height
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
@@ -615,6 +626,7 @@ class _HomePageState extends State<HomePage> {
                     child: _QuickActionCard(
                       icon: Iconsax.filter_search,
                       label: "Search",
+                      accentColor: const Color(0xFF2563EB),
                       onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -628,6 +640,7 @@ class _HomePageState extends State<HomePage> {
                       child: _QuickActionCard(
                         icon: Iconsax.user_add,
                         label: "Customer",
+                        accentColor: const Color(0xFF0EA5A8),
                         onTap: () =>
                             Navigator.pushNamed(context, Routes.customerList),
                       ),
@@ -638,6 +651,7 @@ class _HomePageState extends State<HomePage> {
                       child: _QuickActionCard(
                         icon: Iconsax.map_1,
                         label: "Tours",
+                        accentColor: const Color(0xFF7C3AED),
                         onTap: () => Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -650,6 +664,7 @@ class _HomePageState extends State<HomePage> {
                       child: _QuickActionCard(
                         icon: Iconsax.activity,
                         label: "Lead",
+                        accentColor: const Color(0xFFF97316),
                         onTap: () =>
                             Navigator.pushNamed(context, Routes.leadListScreen),
                       ),
@@ -660,6 +675,7 @@ class _HomePageState extends State<HomePage> {
                       child: _QuickActionCard(
                         icon: Iconsax.location,
                         label: "Visit",
+                        accentColor: const Color(0xFF16A34A),
                         onTap: () =>
                             Navigator.pushNamed(context, Routes.visitScreen),
                       ),
@@ -670,26 +686,29 @@ class _HomePageState extends State<HomePage> {
                       child: _QuickActionCard(
                         icon: Iconsax.shopping_cart,
                         label: "Orders",
+                        accentColor: const Color(0xFF4F46E5),
                         onTap: () => Navigator.pushNamed(
                             context, Routes.listOrderScreen),
                       ),
                     ),
 
-                    Padding(
-                      padding: const EdgeInsets.only(right: 16.0),
-                      child: _QuickActionCard(
-                        icon: Iconsax.money,
-                        label: "Incentive",
-                        onTap: () => Navigator.pushNamed(
-                            context, Routes.salesIncentiveScreen),
-                      ),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 16.0),
+                    child: _QuickActionCard(
+                      icon: Iconsax.money,
+                      label: "Incentive",
+                      accentColor: const Color(0xFFDB2777),
+                      onTap: () => Navigator.pushNamed(
+                          context, Routes.salesIncentiveScreen),
                     ),
+                  ),
                   if (model.isFormAvailableForDocType("Expense Claim"))
                     Padding(
                       padding: const EdgeInsets.only(right: 16.0),
                       child: _QuickActionCard(
                         icon: Iconsax.wallet,
                         label: "Expense",
+                        accentColor: const Color(0xFFD97706),
                         onTap: () =>
                             Navigator.pushNamed(context, Routes.expenseScreen),
                       ),
@@ -700,6 +719,7 @@ class _HomePageState extends State<HomePage> {
                       child: _QuickActionCard(
                         icon: Iconsax.briefcase,
                         label: "Leaves",
+                        accentColor: const Color(0xFF0891B2),
                         onTap: () => Navigator.pushNamed(
                             context, Routes.listLeaveScreen),
                       ),
@@ -721,6 +741,7 @@ class _HomePageState extends State<HomePage> {
                       child: _QuickActionCard(
                         icon: Iconsax.graph,
                         label: "Actual Stock",
+                        accentColor: const Color(0xFF475569),
                         onTap: () => Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -742,9 +763,9 @@ class _HomePageState extends State<HomePage> {
                 ],
               ),
             ),
-            const CurrentLocationMapCard(),
-
-            const SizedBox(height: 16),
+            // HOME CLEANUP: Current-location map moved out of Home.
+            // const CurrentLocationMapCard(),
+            // const SizedBox(height: 16),
 
             if (model.hasCommissionDashboard ||
                 model.commissionLoading ||
@@ -753,1109 +774,1114 @@ class _HomePageState extends State<HomePage> {
               const SizedBox(height: 16),
             ],
 
+            // HOME CLEANUP: Detailed analytics now live on Analytics screens.
+            // Set `_showLegacyHomeAnalytics` to true to restore Visit/Tour,
+            // period filters, leaderboard, territory and activity summaries.
+            if (_showLegacyHomeAnalytics) ...[
 // Sales Dashboard
-            const Text(
-              "Visit & Tour Dashboard",
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 8,
-                    spreadRadius: 1,
-                  )
-                ],
-              ),
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: const [
-                        Text(
-                          "The Visit & Tour",
-                          style: TextStyle(color: Colors.grey, fontSize: 14),
-                        ),
-                        Icon(Iconsax.trend_up, color: Colors.green, size: 18),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    weeklySummary(model.weekData),
-                    // const SizedBox(height: 16),
-                    // weeklyBarChart(model.weekData),
-                  ]),
-            ),
-            const SizedBox(height: 24),
-
-            /// ===== MONTH SUMMARY =====
-            // Text(
-            //   "${model.selectedPeriod} Summary",
-            //   style: const TextStyle(
-            //     fontSize: 18,
-            //     fontWeight: FontWeight.bold,
-            //   ),
-            // ),
-
-            Container(
-              height: 52,
-              width: 220,
-
-              decoration: BoxDecoration(
-                color: Colors.white,
-
-                borderRadius: BorderRadius.circular(18),
-
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.06),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-
-                border: Border.all(
-                  color: const Color(0xFFE5E7EB),
-                  width: 1,
+              const Text(
+                "Visit & Tour Dashboard",
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
                 ),
               ),
-
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 8,
+                      spreadRadius: 1,
+                    )
+                  ],
                 ),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: const [
+                          Text(
+                            "The Visit & Tour",
+                            style: TextStyle(color: Colors.grey, fontSize: 14),
+                          ),
+                          Icon(Iconsax.trend_up, color: Colors.green, size: 18),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      weeklySummary(model.weekData),
+                      // const SizedBox(height: 16),
+                      // weeklyBarChart(model.weekData),
+                    ]),
+              ),
+              const SizedBox(height: 24),
 
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
+              /// ===== MONTH SUMMARY =====
+              // Text(
+              //   "${model.selectedPeriod} Summary",
+              //   style: const TextStyle(
+              //     fontSize: 18,
+              //     fontWeight: FontWeight.bold,
+              //   ),
+              // ),
 
-                    value: model.selectedPeriod,
+              Container(
+                height: 52,
+                width: 220,
 
-                    isExpanded: true,
+                decoration: BoxDecoration(
+                  color: Colors.white,
 
-                    borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(18),
 
-                    icon: const Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      size: 26,
-                      color: Color(0xFF6366F1),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.06),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
                     ),
+                  ],
 
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF1E293B),
-                    ),
-
-                    items: const [
-
-                      DropdownMenuItem(
-                        value: "Daily",
-                        child: Text("Daily"),
-                      ),
-
-                      DropdownMenuItem(
-                        value: "Monthly",
-                        child: Text("Monthly"),
-                      ),
-
-                      DropdownMenuItem(
-                        value: "Yearly",
-                        child: Text("Yearly"),
-                      ),
-
-                      DropdownMenuItem(
-                        value: "Custom Range",
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.calendar_month,
-                              size: 18,
-                            ),
-                            SizedBox(width: 8),
-                            Text("Custom Range"),
-                          ],
-                        ),
-                      ),
-                    ],
-
-                    onChanged: (value) async {
-
-                      if (value == null) return;
-
-                      if (value == "Custom Range") {
-
-                        await model.openCustomRangePicker(
-                          context,
-                        );
-
-                      } else {
-
-                        await model.changePeriod(
-                          value,
-                        );
-                      }
-                    },
+                  border: Border.all(
+                    color: const Color(0xFFE5E7EB),
+                    width: 1,
                   ),
                 ),
-              ),
-            ),
-            if (model.selectedPeriod == "Custom Range" &&
-                model.selectedRange != null)
 
-              Padding(
-                padding: const EdgeInsets.only(top: 10),
-
-                child: Container(
+                child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
+                    horizontal: 16,
                   ),
 
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEEF2FF),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
 
-                  child: Text(
-                    "${DateFormat('dd MMM yyyy').format(model.selectedRange!.start)}"
-                        " → "
-                        "${DateFormat('dd MMM yyyy').format(model.selectedRange!.end)}",
+                      value: model.selectedPeriod,
 
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF4338CA),
+                      isExpanded: true,
+
+                      borderRadius: BorderRadius.circular(18),
+
+                      icon: const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        size: 26,
+                        color: Color(0xFF6366F1),
+                      ),
+
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF1E293B),
+                      ),
+
+                      items: const [
+
+                        DropdownMenuItem(
+                          value: "Daily",
+                          child: Text("Daily"),
+                        ),
+
+                        DropdownMenuItem(
+                          value: "Monthly",
+                          child: Text("Monthly"),
+                        ),
+
+                        DropdownMenuItem(
+                          value: "Yearly",
+                          child: Text("Yearly"),
+                        ),
+
+                        DropdownMenuItem(
+                          value: "Custom Range",
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.calendar_month,
+                                size: 18,
+                              ),
+                              SizedBox(width: 8),
+                              Text("Custom Range"),
+                            ],
+                          ),
+                        ),
+                      ],
+
+                      onChanged: (value) async {
+
+                        if (value == null) return;
+
+                        if (value == "Custom Range") {
+
+                          await model.openCustomRangePicker(
+                            context,
+                          );
+
+                        } else {
+
+                          await model.changePeriod(
+                            value,
+                          );
+                        }
+                      },
                     ),
                   ),
                 ),
               ),
+              if (model.selectedPeriod == "Custom Range" &&
+                  model.selectedRange != null)
 
-            // SizedBox(
-            //   height: 300,
-            //   child: Column(
-            //     children: [
-            //
-            //       // ✅ HEADER (Horizontal scroll only)
-            //       SingleChildScrollView(
-            //         scrollDirection: Axis.horizontal,
-            //         controller: _leaderboardHorizontal,
-            //         child: DataTable(
-            //           columns: const [
-            //             DataColumn(label: Text("Trend")),
-            //             DataColumn(label: Text("Sales Person")),
-            //             DataColumn(label: Text("Sales")),
-            //           ],
-            //           rows: const [], // ❗ EMPTY
-            //         ),
-            //       ),
-            //
-            //       // ✅ BODY (Vertical + Horizontal)
-            //       Expanded(
-            //         child: Scrollbar(
-            //           thumbVisibility: true,
-            //           child: SingleChildScrollView(
-            //             controller: _leaderboardVertical,
-            //             scrollDirection: Axis.vertical,
-            //             child: SingleChildScrollView(
-            //               controller: _leaderboardHorizontal, // 🔥 SAME controller
-            //               scrollDirection: Axis.horizontal,
-            //               child: DataTable(
-            //                 columns: const [
-            //                   DataColumn(label: Text("")),
-            //                   DataColumn(label: Text("")),
-            //                   DataColumn(label: Text("")),
-            //                 ],
-            //                 rows: (model.dashboard.leaderboard ?? [])
-            //                     .map((e) => DataRow(
-            //                   cells: [
-            //                     // SAME YOUR EXISTING CELLS (NO CHANGE)
-            //                     DataCell(Container(
-            //                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            //                       decoration: BoxDecoration(
-            //                         color: e.trend == "up"
-            //                             ? Colors.green.withOpacity(0.1)
-            //                             : e.trend == "down"
-            //                             ? Colors.red.withOpacity(0.1)
-            //                             : Colors.grey.withOpacity(0.1),
-            //                         borderRadius: BorderRadius.circular(6),
-            //                       ),
-            //                       child: Row(
-            //                         mainAxisSize: MainAxisSize.min,
-            //                         children: [
-            //                           Text(
-            //                             "${e.percentage?.toStringAsFixed(0) ?? 0}%",
-            //                             style: TextStyle(
-            //                               color: e.trend == "up"
-            //                                   ? Colors.green
-            //                                   : e.trend == "down"
-            //                                   ? Colors.red
-            //                                   : Colors.grey,
-            //                               fontWeight: FontWeight.bold,
-            //                               fontSize: 13,
-            //                             ),
-            //                           ),
-            //                           const SizedBox(width: 4),
-            //                           Icon(
-            //                             e.trend == "up"
-            //                                 ? Icons.arrow_upward
-            //                                 : e.trend == "down"
-            //                                 ? Icons.arrow_downward
-            //                                 : Icons.remove,
-            //                             size: 16,
-            //                             color: e.trend == "up"
-            //                                 ? Colors.green
-            //                                 : e.trend == "down"
-            //                                 ? Colors.red
-            //                                 : Colors.grey,
-            //                           ),
-            //                         ],
-            //                       ),
-            //                     ),
-            //                     ), // paste your trend container
-            //                     DataCell(Column(
-            //                       crossAxisAlignment: CrossAxisAlignment.start,
-            //                       mainAxisAlignment: MainAxisAlignment.center,
-            //                       children: [
-            //                         Text(
-            //                           e.salesPerson,
-            //                           style: const TextStyle(
-            //                             fontWeight: FontWeight.w600,
-            //                             fontSize: 13,
-            //                           ),
-            //                         ),
-            //                         const SizedBox(height: 2),
-            //                         Text(
-            //                           "O: ${e.orders}   V: ${e.visits}",
-            //                           style: TextStyle(
-            //                             fontSize: 9,
-            //                             color: Colors.grey.shade600,
-            //                           ),
-            //                         ),
-            //                       ],
-            //                     ),), // paste your sales person column
-            //                     DataCell(Text(e.totalSales.toStringAsFixed(0))),
-            //                   ],
-            //                 ))
-            //                     .toList(),
-            //               ),
-            //             ),
-            //           ),
-            //         ),
-            //       ),
-            //     ],
-            //   ),
-            // ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
 
-            // const SizedBox(height: 16),
-            //
-            // SizedBox(
-            //   height: 300,
-            //   child: Column(
-            //     children: [
-            //
-            //       // ✅ HEADER
-            //       SingleChildScrollView(
-            //         scrollDirection: Axis.horizontal,
-            //         controller: _territoryHorizontal,
-            //         child: DataTable(
-            //           columns: const [
-            //             DataColumn(label: Text("Territory")),
-            //             DataColumn(label: Text("New")),
-            //             DataColumn(label: Text("Converted")),
-            //             DataColumn(label: Text("Leads")),
-            //           ],
-            //           rows: const [],
-            //         ),
-            //       ),
-            //
-            //       // ✅ BODY
-            //       Expanded(
-            //         child: Scrollbar(
-            //           thumbVisibility: true,
-            //           child: SingleChildScrollView(
-            //             controller: _territoryVertical,
-            //             scrollDirection: Axis.vertical,
-            //             child: SingleChildScrollView(
-            //               controller: _territoryHorizontal, // 🔥 SAME controller
-            //               scrollDirection: Axis.horizontal,
-            //               child: DataTable(
-            //                 columns: const [
-            //                   DataColumn(label: Text("")),
-            //                   DataColumn(label: Text("")),
-            //                   DataColumn(label: Text("")),
-            //                   DataColumn(label: Text("")),
-            //                 ],
-            //                 rows: (model.dashboard.territory ?? [])
-            //                     .map((e) => DataRow(
-            //                   cells: [
-            //                     DataCell(
-            //                       Container(
-            //                         alignment: Alignment.center,
-            //                         child: Text(e.territory),
-            //                       ),
-            //                     ),
-            //                     DataCell(
-            //                       Container(
-            //                         alignment: Alignment.center,
-            //                         child: Text(e.newCustomers.toString()),
-            //                       ),
-            //                     ),
-            //                     DataCell(
-            //                       Container(
-            //                         alignment: Alignment.center,
-            //                         child: Text(e.converted.toString()),
-            //                       ),
-            //                     ),
-            //                     DataCell(
-            //                       Container(
-            //                         alignment: Alignment.center,
-            //                         child: Text(e.leads.toString()),
-            //                       ),
-            //                     ),
-            //                   ],
-            //                 ))
-            //                     .toList(),
-            //               ),
-            //             ),
-            //           ),
-            //         ),
-            //       ),
-            //     ],
-            //   ),
-            // ),
-            //
-            //
-            //
-            //
-            //
-            //
-            const SizedBox(height: 16),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
 
-            // _buildSectionCard(
-            //   title: "Sales Leaderboard",
-            //   onViewAll: () => Navigator.pushNamed(
-            //     context,
-            //     Routes.leaderboardScreen,
-            //     arguments: model.selectedPeriod,
-            //   ),
-            //   child: model.isBusy
-            //       ? const Center(child: CircularProgressIndicator())
-            //       : (model.dashboard.leaderboard ?? []).isEmpty
-            //       ? const Center(child: Text("No data available"))
-            //       : LayoutBuilder(
-            //     builder: (context, constraints) {
-            //       final isTablet = constraints.maxWidth > 600;
-            //
-            //       return SizedBox(
-            //         height: 320,
-            //         child: Scrollbar(
-            //           thumbVisibility: false,
-            //           child: SingleChildScrollView(
-            //             scrollDirection: Axis.vertical,
-            //             child: SingleChildScrollView(
-            //               scrollDirection: Axis.horizontal,
-            //               child: ConstrainedBox(
-            //                 constraints:
-            //                 BoxConstraints(minWidth: constraints.maxWidth),
-            //                 child: DataTable(
-            //                   columnSpacing: isTablet ? 40 : 20,
-            //                   dataRowMinHeight: isTablet ? 70 : 54,
-            //                   dataRowMaxHeight: isTablet ? 80 : 60,
-            //                   headingRowHeight: isTablet ? 60 : 48,
-            //
-            //                   headingTextStyle: TextStyle(
-            //                     fontSize: isTablet ? 16 : 14,
-            //                     fontWeight: FontWeight.w600,
-            //                     color: Colors.black,
-            //                   ),
-            //                   dataTextStyle: TextStyle(
-            //                     fontSize: isTablet ? 14 : 13,
-            //                     color: Colors.black87,
-            //                   ),
-            //                   headingRowColor:
-            //                   MaterialStateProperty.all(Colors.grey.shade100),
-            //
-            //                   // columns: const [
-            //                   //   DataColumn(label: Text("Trend")),
-            //                   //   DataColumn(label: Text("Sales Person")),
-            //                   //   DataColumn(label: Text("Sales")),
-            //                   // ],
-            //
-            //                   columns: [
-            //                     const DataColumn(label: Text("Rank")),
-            //
-            //                     const DataColumn(label: Text("Sales Person")),
-            //
-            //                     if (model.selectedPeriod == "Daily")
-            //                       const DataColumn(label: Text("Yesterday")),
-            //
-            //                     if (model.selectedPeriod == "Monthly")
-            //                       const DataColumn(label: Text("Last Month")),
-            //
-            //                     if (model.selectedPeriod == "Yearly")
-            //                       const DataColumn(label: Text("Last Year")),
-            //
-            //                     if (model.selectedPeriod == "Daily")
-            //                       const DataColumn(label: Text("Today")),
-            //
-            //                     if (model.selectedPeriod == "Monthly")
-            //                       const DataColumn(label: Text("Current Month")),
-            //
-            //                     if (model.selectedPeriod == "Yearly")
-            //                       const DataColumn(label: Text("Current Year")),
-            //
-            //                     const DataColumn(label: Text("Growth")),
-            //
-            //                     const DataColumn(label: Text("Status")),
-            //                   ],
-            //
-            //                   rows: (model.dashboard.leaderboard ?? [])
-            //                       .map(
-            //                           (e) => DataRow(
-            //
-            //                           color: MaterialStateProperty.resolveWith<Color?>(
-            //                                 (Set<MaterialState> states) {
-            //
-            //                               if ((e.percentage ?? 0) > 25) {
-            //                                 return Colors.green.withOpacity(0.06);
-            //                               }
-            //
-            //                               if ((e.percentage ?? 0) >= 0) {
-            //                                 return Colors.orange.withOpacity(0.05);
-            //                               }
-            //
-            //                               return Colors.red.withOpacity(0.05);
-            //                             },
-            //                           ),
-            //
-            //                           cells: [
-            //                     // DataCell(
-            //                     //   Container(
-            //                     //     padding: const EdgeInsets.symmetric(
-            //                     //         horizontal: 10, vertical: 6),
-            //                     //     decoration: BoxDecoration(
-            //                     //       color: e.trend == "up"
-            //                     //           ? Colors.green.withOpacity(0.1)
-            //                     //           : e.trend == "down"
-            //                     //           ? Colors.red.withOpacity(0.1)
-            //                     //           : Colors.grey.withOpacity(0.1),
-            //                     //       borderRadius:
-            //                     //       BorderRadius.circular(6),
-            //                     //     ),
-            //                     //     child: Row(
-            //                     //       mainAxisSize: MainAxisSize.min,
-            //                     //       children: [
-            //                     //         Text(
-            //                     //           "${e.percentage?.toStringAsFixed(0) ?? 0}%",
-            //                     //           style: TextStyle(
-            //                     //             color: e.trend == "up"
-            //                     //                 ? Colors.green
-            //                     //                 : e.trend == "down"
-            //                     //                 ? Colors.red
-            //                     //                 : Colors.grey,
-            //                     //             fontWeight: FontWeight.bold,
-            //                     //             fontSize: isTablet ? 14 : 13,
-            //                     //           ),
-            //                     //         ),
-            //                     //         const SizedBox(width: 4),
-            //                     //         Icon(
-            //                     //           e.trend == "up"
-            //                     //               ? Icons.arrow_upward
-            //                     //               : e.trend == "down"
-            //                     //               ? Icons.arrow_downward
-            //                     //               : Icons.remove,
-            //                     //           size: isTablet ? 18 : 16,
-            //                     //           color: e.trend == "up"
-            //                     //               ? Colors.green
-            //                     //               : e.trend == "down"
-            //                     //               ? Colors.red
-            //                     //               : Colors.grey,
-            //                     //         ),
-            //                     //       ],
-            //                     //     ),
-            //                     //   ),
-            //                     // ),
-            //
-            //
-            //                     DataCell(
-            //                       Container(
-            //                         width: 34,
-            //                         height: 34,
-            //
-            //                         alignment: Alignment.center,
-            //
-            //                         decoration: BoxDecoration(
-            //                           color: e.rank == 1
-            //                               ? Colors.amber.shade100
-            //                               : e.rank == 2
-            //                               ? Colors.grey.shade300
-            //                               : e.rank == 3
-            //                               ? Colors.orange.shade100
-            //                               : Colors.blue.shade50,
-            //
-            //                           borderRadius: BorderRadius.circular(10),
-            //                         ),
-            //
-            //                         child: Text(
-            //                           e.rank.toString(),
-            //
-            //                           style: TextStyle(
-            //                             fontWeight: FontWeight.bold,
-            //
-            //                             color: e.rank == 1
-            //                                 ? Colors.orange
-            //                                 : e.rank == 2
-            //                                 ? Colors.black87
-            //                                 : e.rank == 3
-            //                                 ? Colors.deepOrange
-            //                                 : Colors.blue,
-            //                           ),
-            //                         ),
-            //                       ),
-            //                     ),
-            //                     DataCell(
-            //                       Row(
-            //                         children: [
-            //
-            //                           CircleAvatar(
-            //                             radius: 18,
-            //
-            //                             backgroundColor: Colors.blue.shade100,
-            //
-            //                             child: Text(
-            //                               e.salesPerson.isNotEmpty
-            //                                   ? e.salesPerson[0].toUpperCase()
-            //                                   : "?",
-            //
-            //                               style: const TextStyle(
-            //                                 fontWeight: FontWeight.bold,
-            //                                 color: Colors.black,
-            //                               ),
-            //                             ),
-            //                           ),
-            //
-            //                           const SizedBox(width: 10),
-            //
-            //                           Column(
-            //                             crossAxisAlignment: CrossAxisAlignment.start,
-            //                             mainAxisAlignment: MainAxisAlignment.center,
-            //
-            //                             children: [
-            //
-            //                               Text(
-            //                                 e.salesPerson,
-            //
-            //                                 style: TextStyle(
-            //                                   fontWeight: FontWeight.w600,
-            //                                   fontSize: isTablet ? 15 : 13,
-            //                                 ),
-            //                               ),
-            //
-            //                               const SizedBox(height: 2),
-            //
-            //                               Text(
-            //                                 "O: ${e.orders}   V: ${e.visits}",
-            //
-            //                                 style: TextStyle(
-            //                                   fontSize: isTablet ? 12 : 10,
-            //                                   color: Colors.black54,
-            //                                 ),
-            //                               ),
-            //                             ],
-            //                           ),
-            //                         ],
-            //                       ),
-            //                     ),
-            //                     // DataCell(
-            //                     //     Text(e.totalSales.toStringAsFixed(0))),
-            //
-            //
-            //
-            //
-            //                     if (model.selectedPeriod == "Daily")
-            //                       DataCell(
-            //                   Text(
-            //                       NumberFormat.compact().format(
-            //                       e.fullLastDaySales ?? 0,
-            //                         ),
-            //                   ),
-            //                       ),
-            //
-            //                     if (model.selectedPeriod == "Monthly")
-            //                       DataCell(
-            //                       Text(
-            //                       NumberFormat.compact().format(
-            //                         e.fullLastMonthSales ?? 0,
-            //                         ),
-            //                       ),
-            //                       ),
-            //
-            //                     if (model.selectedPeriod == "Yearly")
-            //                       DataCell(
-            //                       Text(
-            //                         NumberFormat.compact().format(
-            //                         e.fullLastYearSales ?? 0,
-            //                         ),
-            //                       ),
-            //                       ),
-            //
-            //                     if (model.selectedPeriod == "Daily")
-            //                       DataCell(
-            //                         Text(
-            //                           NumberFormat.compact().format(
-            //                             e.currentDaySales ?? 0,
-            //                           ),
-            //                           style: const TextStyle(
-            //                             fontWeight: FontWeight.bold,
-            //                           ),
-            //                         ),
-            //                       ),
-            //
-            //                     if (model.selectedPeriod == "Monthly")
-            //                       DataCell(
-            //                         Text(
-            //                           NumberFormat.compact().format(
-            //                             e.currentMonthSales ?? 0,
-            //                           ),
-            //                           style: const TextStyle(
-            //                             fontWeight: FontWeight.bold,
-            //                           ),
-            //                         ),
-            //                       ),
-            //
-            //                     if (model.selectedPeriod == "Yearly")
-            //                       DataCell(
-            //                         Text(
-            //                           NumberFormat.compact().format(
-            //                             e.currentYearSales ?? 0,
-            //                           ),
-            //                           style: const TextStyle(
-            //                             fontWeight: FontWeight.bold,
-            //                           ),
-            //                         ),
-            //                       ),
-            //
-            //                     DataCell(
-            //                       Container(
-            //                         padding: const EdgeInsets.symmetric(
-            //                           horizontal: 12,
-            //                           vertical: 8,
-            //                         ),
-            //                         decoration: BoxDecoration(
-            //                           color: (e.percentage ?? 0) > 25
-            //                               ? Colors.green.withOpacity(0.1)
-            //                               : (e.percentage ?? 0) >= 0
-            //                               ? Colors.orange.withOpacity(0.1)
-            //                               : Colors.red.withOpacity(0.1),
-            //
-            //                           borderRadius: BorderRadius.circular(10),
-            //                         ),
-            //
-            //                         child: Row(
-            //                           mainAxisSize: MainAxisSize.min,
-            //
-            //                           children: [
-            //
-            //                             Icon(
-            //                               (e.percentage ?? 0) >= 0
-            //                                   ? Icons.arrow_upward
-            //                                   : Icons.arrow_downward,
-            //
-            //                               size: 16,
-            //
-            //                               color: (e.percentage ?? 0) > 25
-            //                                   ? Colors.green
-            //                                   : (e.percentage ?? 0) >= 0
-            //                                   ? Colors.orange
-            //                                   : Colors.red,
-            //                             ),
-            //
-            //                             const SizedBox(width: 4),
-            //
-            //                             Text(
-            //                               "${e.percentage?.toStringAsFixed(1) ?? 0}%",
-            //
-            //                               style: TextStyle(
-            //                                 fontWeight: FontWeight.bold,
-            //
-            //                                 color: (e.percentage ?? 0) > 25
-            //                                     ? Colors.green
-            //                                     : (e.percentage ?? 0) >= 0
-            //                                     ? Colors.orange
-            //                                     : Colors.red,
-            //                               ),
-            //                             ),
-            //                           ],
-            //                         ),
-            //                       ),
-            //                     ),
-            //                     DataCell(
-            //                       Container(
-            //                         padding: const EdgeInsets.symmetric(
-            //                           horizontal: 10,
-            //                           vertical: 7,
-            //                         ),
-            //                         decoration: BoxDecoration(
-            //                           color: (e.percentage ?? 0) > 25
-            //                               ? Colors.green.withOpacity(0.15)
-            //                               : (e.percentage ?? 0) >= 0
-            //                               ? Colors.orange.withOpacity(0.15)
-            //                               : Colors.red.withOpacity(0.15),
-            //                           borderRadius: BorderRadius.circular(8),
-            //                         ),
-            //                         child: Text(
-            //                           (e.percentage ?? 0) > 25
-            //                               ? "HIGH"
-            //                               : (e.percentage ?? 0) >= 0
-            //                               ? "NEUTRAL"
-            //                               : "LOW",
-            //                           style: TextStyle(
-            //                             fontWeight: FontWeight.bold,
-            //                             color: (e.percentage ?? 0) > 25
-            //                                 ? Colors.green
-            //                                 : (e.percentage ?? 0) >= 0
-            //                                 ? Colors.orange
-            //                                 : Colors.red,
-            //                           ),
-            //                         ),
-            //                       ),
-            //                     ),
-            //                   ]))
-            //                       .toList(),
-            //                 ),
-            //               ),
-            //             ),
-            //           ),
-            //         ),
-            //       );
-            //     },
-            //   ),
-            // ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEEF2FF),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
 
+                    child: Text(
+                      "${DateFormat('dd MMM yyyy').format(model.selectedRange!.start)}"
+                          " → "
+                          "${DateFormat('dd MMM yyyy').format(model.selectedRange!.end)}",
 
-            SalesLeaderboardCard(
-              entries: model.dashboard.leaderboard ?? [],
-              selectedPeriod: model.selectedPeriod,
-              isBusy: model.isBusy,
-
-              onViewAll: () => Navigator.pushNamed(
-                context,
-                Routes.leaderboardScreen,
-                arguments: model.selectedPeriod,
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            const SizedBox(height: 16),
-
-            // _buildSectionCard(
-            //   title: "Territory Summary",
-            //
-            //   onViewAll: () => Navigator.pushNamed(
-            //     context,
-            //     Routes.territorySummaryScreen,
-            //     arguments: model.selectedPeriod,
-            //   ),
-            //
-            //   child: model.isBusy
-            //
-            //       ? const Center(
-            //     child: CircularProgressIndicator(),
-            //   )
-            //
-            //       : (model.dashboard.territory ?? []).isEmpty
-            //
-            //       ? const Center(
-            //     child: Text("No data available"),
-            //   )
-            //
-            //   :SizedBox(
-            //
-            //     height: 320,
-            //
-            //     child: Scrollbar(
-            //
-            //       thumbVisibility: true,
-            //
-            //       child: SingleChildScrollView(
-            //
-            //         scrollDirection: Axis.horizontal,
-            //
-            //         child: SingleChildScrollView(
-            //
-            //           scrollDirection: Axis.vertical,
-            //
-            //           child: DataTable(
-            //
-            //             columnSpacing: 32,
-            //
-            //             headingRowHeight: 52,
-            //
-            //             dataRowMinHeight: 60,
-            //
-            //             dataRowMaxHeight: 70,
-            //
-            //             headingRowColor:
-            //             MaterialStateProperty.all(
-            //               Colors.grey.shade100,
-            //             ),
-            //
-            //             columns: const [
-            //
-            //               DataColumn(
-            //                 label: Text(
-            //                   "Territory",
-            //                   style: TextStyle(
-            //                     fontWeight: FontWeight.bold,
-            //                   ),
-            //                 ),
-            //               ),
-            //
-            //               DataColumn(
-            //                 label: Text(
-            //                   "New",
-            //                   style: TextStyle(
-            //                     fontWeight: FontWeight.bold,
-            //                   ),
-            //                 ),
-            //               ),
-            //
-            //               DataColumn(
-            //                 label: Text(
-            //                   "Converted",
-            //                   style: TextStyle(
-            //                     fontWeight: FontWeight.bold,
-            //                   ),
-            //                 ),
-            //               ),
-            //
-            //               DataColumn(
-            //                 label: Text(
-            //                   "Leads",
-            //                   style: TextStyle(
-            //                     fontWeight: FontWeight.bold,
-            //                   ),
-            //                 ),
-            //               ),
-            //             ],
-            //
-            //             rows:
-            //
-            //             (model.dashboard.territory ?? [])
-            //
-            //                 .asMap()
-            //
-            //                 .entries
-            //
-            //                 .map((entry) {
-            //
-            //               final index = entry.key;
-            //
-            //               final e = entry.value;
-            //
-            //               final colors = [
-            //                 Colors.deepPurple,
-            //                 Colors.green,
-            //                 Colors.orange,
-            //                 Colors.blue,
-            //                 Colors.pink,
-            //                 Colors.teal,
-            //               ];
-            //
-            //               final color =
-            //               colors[index % colors.length];
-            //
-            //               return DataRow(
-            //
-            //                 cells: [
-            //
-            //                   DataCell(
-            //
-            //                     Row(
-            //
-            //                       children: [
-            //
-            //                         CircleAvatar(
-            //                           radius: 18,
-            //
-            //                           backgroundColor:
-            //                           color.withOpacity(0.15),
-            //
-            //                           child: Text(
-            //
-            //                             e.territory.isNotEmpty
-            //                                 ? e.territory[0]
-            //                                 .toUpperCase()
-            //                                 : "?",
-            //
-            //                             style: TextStyle(
-            //                               color: color,
-            //                               fontWeight:
-            //                               FontWeight.bold,
-            //                             ),
-            //                           ),
-            //                         ),
-            //
-            //                         const SizedBox(width: 10),
-            //
-            //                         Text(
-            //                           e.territory,
-            //                         ),
-            //                       ],
-            //                     ),
-            //                   ),
-            //
-            //                   DataCell(
-            //
-            //                     Text(
-            //                       e.newCustomers.toString(),
-            //
-            //                       style: const TextStyle(
-            //                         fontWeight:
-            //                         FontWeight.bold,
-            //                         color: Colors.blue,
-            //                       ),
-            //                     ),
-            //                   ),
-            //
-            //                   DataCell(
-            //
-            //                     Text(
-            //                       e.converted.toString(),
-            //
-            //                       style: const TextStyle(
-            //                         fontWeight:
-            //                         FontWeight.bold,
-            //                         color: Colors.green,
-            //                       ),
-            //                     ),
-            //                   ),
-            //
-            //                   DataCell(
-            //
-            //                     Text(
-            //                       e.leads.toString(),
-            //
-            //                       style: const TextStyle(
-            //                         fontWeight:
-            //                         FontWeight.bold,
-            //                         color: Colors.deepPurple,
-            //                       ),
-            //                     ),
-            //                   ),
-            //                 ],
-            //               );
-            //             })
-            //
-            //                 .toList(),
-            //           ),
-            //         ),
-            //       ),
-            //     ),
-            //   ),
-            // ),
-
-            TerritorySummaryCard(
-              entries: model.dashboard.territory ?? [],
-              isBusy: model.isBusy,
-
-              onViewAll: () => Navigator.pushNamed(
-                context,
-                Routes.territorySummaryScreen,
-                arguments: model.selectedPeriod,
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            SizedBox(
-              height: 100,
-
-              child: ListView.builder(
-
-                scrollDirection: Axis.horizontal,
-
-                itemCount: 6,
-
-                itemBuilder: (context, index) {
-
-                  final summaries = [
-
-                    {
-                      "title": "Visits",
-                      "value": model.dashboard.summary?.visit?.total ?? 0,
-                      "icon": Icons.location_on,
-                      "color": Colors.blue,
-                    },
-
-                    {
-                      "title": "Attendance",
-                      "value": model.dashboard.summary?.attendance?.total ?? 0,
-                      "icon": Icons.how_to_reg,
-                      "color": Colors.green,
-                    },
-
-                    {
-                      "title": "Leaves",
-                      "value": model.dashboard.summary?.leave?.total ?? 0,
-                      "icon": Icons.beach_access,
-                      "color": Colors.orange,
-                    },
-
-                    {
-                      "title": "Orders",
-                      "value": model.dashboard.summary?.orders?.total ?? 0,
-                      "icon": Icons.shopping_cart,
-                      "color": Colors.purple,
-                    },
-
-                    {
-                      "title": "Leads",
-                      "value": model.dashboard.summary?.leads?.total ?? 0,
-                      "icon": Icons.leaderboard,
-                      "color": Colors.redAccent,
-                    },
-
-                    {
-                      "title": "Tours",
-                      "value": model.dashboard.summary?.tours?.total ?? 0,
-                      "icon": Icons.location_on_outlined,
-                      "color": Colors.orangeAccent,
-                    }
-
-                  ];
-
-                  final summary = summaries[index];
-
-                  return Padding(
-
-                    padding: const EdgeInsets.only(right: 8),
-
-                    child: SizedBox(
-
-                      width: 120,
-
-                      child: MonthSummary(
-
-                        title: summary["title"]?.toString() ?? "",
-
-                        value: int.tryParse(
-                          summary["value"].toString(),
-                        ) ?? 0,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF4338CA),
                       ),
                     ),
-                  );
-                },
+                  ),
+                ),
+
+              // SizedBox(
+              //   height: 300,
+              //   child: Column(
+              //     children: [
+              //
+              //       // ✅ HEADER (Horizontal scroll only)
+              //       SingleChildScrollView(
+              //         scrollDirection: Axis.horizontal,
+              //         controller: _leaderboardHorizontal,
+              //         child: DataTable(
+              //           columns: const [
+              //             DataColumn(label: Text("Trend")),
+              //             DataColumn(label: Text("Sales Person")),
+              //             DataColumn(label: Text("Sales")),
+              //           ],
+              //           rows: const [], // ❗ EMPTY
+              //         ),
+              //       ),
+              //
+              //       // ✅ BODY (Vertical + Horizontal)
+              //       Expanded(
+              //         child: Scrollbar(
+              //           thumbVisibility: true,
+              //           child: SingleChildScrollView(
+              //             controller: _leaderboardVertical,
+              //             scrollDirection: Axis.vertical,
+              //             child: SingleChildScrollView(
+              //               controller: _leaderboardHorizontal, // 🔥 SAME controller
+              //               scrollDirection: Axis.horizontal,
+              //               child: DataTable(
+              //                 columns: const [
+              //                   DataColumn(label: Text("")),
+              //                   DataColumn(label: Text("")),
+              //                   DataColumn(label: Text("")),
+              //                 ],
+              //                 rows: (model.dashboard.leaderboard ?? [])
+              //                     .map((e) => DataRow(
+              //                   cells: [
+              //                     // SAME YOUR EXISTING CELLS (NO CHANGE)
+              //                     DataCell(Container(
+              //                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              //                       decoration: BoxDecoration(
+              //                         color: e.trend == "up"
+              //                             ? Colors.green.withOpacity(0.1)
+              //                             : e.trend == "down"
+              //                             ? Colors.red.withOpacity(0.1)
+              //                             : Colors.grey.withOpacity(0.1),
+              //                         borderRadius: BorderRadius.circular(6),
+              //                       ),
+              //                       child: Row(
+              //                         mainAxisSize: MainAxisSize.min,
+              //                         children: [
+              //                           Text(
+              //                             "${e.percentage?.toStringAsFixed(0) ?? 0}%",
+              //                             style: TextStyle(
+              //                               color: e.trend == "up"
+              //                                   ? Colors.green
+              //                                   : e.trend == "down"
+              //                                   ? Colors.red
+              //                                   : Colors.grey,
+              //                               fontWeight: FontWeight.bold,
+              //                               fontSize: 13,
+              //                             ),
+              //                           ),
+              //                           const SizedBox(width: 4),
+              //                           Icon(
+              //                             e.trend == "up"
+              //                                 ? Icons.arrow_upward
+              //                                 : e.trend == "down"
+              //                                 ? Icons.arrow_downward
+              //                                 : Icons.remove,
+              //                             size: 16,
+              //                             color: e.trend == "up"
+              //                                 ? Colors.green
+              //                                 : e.trend == "down"
+              //                                 ? Colors.red
+              //                                 : Colors.grey,
+              //                           ),
+              //                         ],
+              //                       ),
+              //                     ),
+              //                     ), // paste your trend container
+              //                     DataCell(Column(
+              //                       crossAxisAlignment: CrossAxisAlignment.start,
+              //                       mainAxisAlignment: MainAxisAlignment.center,
+              //                       children: [
+              //                         Text(
+              //                           e.salesPerson,
+              //                           style: const TextStyle(
+              //                             fontWeight: FontWeight.w600,
+              //                             fontSize: 13,
+              //                           ),
+              //                         ),
+              //                         const SizedBox(height: 2),
+              //                         Text(
+              //                           "O: ${e.orders}   V: ${e.visits}",
+              //                           style: TextStyle(
+              //                             fontSize: 9,
+              //                             color: Colors.grey.shade600,
+              //                           ),
+              //                         ),
+              //                       ],
+              //                     ),), // paste your sales person column
+              //                     DataCell(Text(e.totalSales.toStringAsFixed(0))),
+              //                   ],
+              //                 ))
+              //                     .toList(),
+              //               ),
+              //             ),
+              //           ),
+              //         ),
+              //       ),
+              //     ],
+              //   ),
+              // ),
+
+              // const SizedBox(height: 16),
+              //
+              // SizedBox(
+              //   height: 300,
+              //   child: Column(
+              //     children: [
+              //
+              //       // ✅ HEADER
+              //       SingleChildScrollView(
+              //         scrollDirection: Axis.horizontal,
+              //         controller: _territoryHorizontal,
+              //         child: DataTable(
+              //           columns: const [
+              //             DataColumn(label: Text("Territory")),
+              //             DataColumn(label: Text("New")),
+              //             DataColumn(label: Text("Converted")),
+              //             DataColumn(label: Text("Leads")),
+              //           ],
+              //           rows: const [],
+              //         ),
+              //       ),
+              //
+              //       // ✅ BODY
+              //       Expanded(
+              //         child: Scrollbar(
+              //           thumbVisibility: true,
+              //           child: SingleChildScrollView(
+              //             controller: _territoryVertical,
+              //             scrollDirection: Axis.vertical,
+              //             child: SingleChildScrollView(
+              //               controller: _territoryHorizontal, // 🔥 SAME controller
+              //               scrollDirection: Axis.horizontal,
+              //               child: DataTable(
+              //                 columns: const [
+              //                   DataColumn(label: Text("")),
+              //                   DataColumn(label: Text("")),
+              //                   DataColumn(label: Text("")),
+              //                   DataColumn(label: Text("")),
+              //                 ],
+              //                 rows: (model.dashboard.territory ?? [])
+              //                     .map((e) => DataRow(
+              //                   cells: [
+              //                     DataCell(
+              //                       Container(
+              //                         alignment: Alignment.center,
+              //                         child: Text(e.territory),
+              //                       ),
+              //                     ),
+              //                     DataCell(
+              //                       Container(
+              //                         alignment: Alignment.center,
+              //                         child: Text(e.newCustomers.toString()),
+              //                       ),
+              //                     ),
+              //                     DataCell(
+              //                       Container(
+              //                         alignment: Alignment.center,
+              //                         child: Text(e.converted.toString()),
+              //                       ),
+              //                     ),
+              //                     DataCell(
+              //                       Container(
+              //                         alignment: Alignment.center,
+              //                         child: Text(e.leads.toString()),
+              //                       ),
+              //                     ),
+              //                   ],
+              //                 ))
+              //                     .toList(),
+              //               ),
+              //             ),
+              //           ),
+              //         ),
+              //       ),
+              //     ],
+              //   ),
+              // ),
+              //
+              //
+              //
+              //
+              //
+              //
+              const SizedBox(height: 16),
+
+              // _buildSectionCard(
+              //   title: "Sales Leaderboard",
+              //   onViewAll: () => Navigator.pushNamed(
+              //     context,
+              //     Routes.leaderboardScreen,
+              //     arguments: model.selectedPeriod,
+              //   ),
+              //   child: model.isBusy
+              //       ? const Center(child: CircularProgressIndicator())
+              //       : (model.dashboard.leaderboard ?? []).isEmpty
+              //       ? const Center(child: Text("No data available"))
+              //       : LayoutBuilder(
+              //     builder: (context, constraints) {
+              //       final isTablet = constraints.maxWidth > 600;
+              //
+              //       return SizedBox(
+              //         height: 320,
+              //         child: Scrollbar(
+              //           thumbVisibility: false,
+              //           child: SingleChildScrollView(
+              //             scrollDirection: Axis.vertical,
+              //             child: SingleChildScrollView(
+              //               scrollDirection: Axis.horizontal,
+              //               child: ConstrainedBox(
+              //                 constraints:
+              //                 BoxConstraints(minWidth: constraints.maxWidth),
+              //                 child: DataTable(
+              //                   columnSpacing: isTablet ? 40 : 20,
+              //                   dataRowMinHeight: isTablet ? 70 : 54,
+              //                   dataRowMaxHeight: isTablet ? 80 : 60,
+              //                   headingRowHeight: isTablet ? 60 : 48,
+              //
+              //                   headingTextStyle: TextStyle(
+              //                     fontSize: isTablet ? 16 : 14,
+              //                     fontWeight: FontWeight.w600,
+              //                     color: Colors.black,
+              //                   ),
+              //                   dataTextStyle: TextStyle(
+              //                     fontSize: isTablet ? 14 : 13,
+              //                     color: Colors.black87,
+              //                   ),
+              //                   headingRowColor:
+              //                   MaterialStateProperty.all(Colors.grey.shade100),
+              //
+              //                   // columns: const [
+              //                   //   DataColumn(label: Text("Trend")),
+              //                   //   DataColumn(label: Text("Sales Person")),
+              //                   //   DataColumn(label: Text("Sales")),
+              //                   // ],
+              //
+              //                   columns: [
+              //                     const DataColumn(label: Text("Rank")),
+              //
+              //                     const DataColumn(label: Text("Sales Person")),
+              //
+              //                     if (model.selectedPeriod == "Daily")
+              //                       const DataColumn(label: Text("Yesterday")),
+              //
+              //                     if (model.selectedPeriod == "Monthly")
+              //                       const DataColumn(label: Text("Last Month")),
+              //
+              //                     if (model.selectedPeriod == "Yearly")
+              //                       const DataColumn(label: Text("Last Year")),
+              //
+              //                     if (model.selectedPeriod == "Daily")
+              //                       const DataColumn(label: Text("Today")),
+              //
+              //                     if (model.selectedPeriod == "Monthly")
+              //                       const DataColumn(label: Text("Current Month")),
+              //
+              //                     if (model.selectedPeriod == "Yearly")
+              //                       const DataColumn(label: Text("Current Year")),
+              //
+              //                     const DataColumn(label: Text("Growth")),
+              //
+              //                     const DataColumn(label: Text("Status")),
+              //                   ],
+              //
+              //                   rows: (model.dashboard.leaderboard ?? [])
+              //                       .map(
+              //                           (e) => DataRow(
+              //
+              //                           color: MaterialStateProperty.resolveWith<Color?>(
+              //                                 (Set<MaterialState> states) {
+              //
+              //                               if ((e.percentage ?? 0) > 25) {
+              //                                 return Colors.green.withOpacity(0.06);
+              //                               }
+              //
+              //                               if ((e.percentage ?? 0) >= 0) {
+              //                                 return Colors.orange.withOpacity(0.05);
+              //                               }
+              //
+              //                               return Colors.red.withOpacity(0.05);
+              //                             },
+              //                           ),
+              //
+              //                           cells: [
+              //                     // DataCell(
+              //                     //   Container(
+              //                     //     padding: const EdgeInsets.symmetric(
+              //                     //         horizontal: 10, vertical: 6),
+              //                     //     decoration: BoxDecoration(
+              //                     //       color: e.trend == "up"
+              //                     //           ? Colors.green.withOpacity(0.1)
+              //                     //           : e.trend == "down"
+              //                     //           ? Colors.red.withOpacity(0.1)
+              //                     //           : Colors.grey.withOpacity(0.1),
+              //                     //       borderRadius:
+              //                     //       BorderRadius.circular(6),
+              //                     //     ),
+              //                     //     child: Row(
+              //                     //       mainAxisSize: MainAxisSize.min,
+              //                     //       children: [
+              //                     //         Text(
+              //                     //           "${e.percentage?.toStringAsFixed(0) ?? 0}%",
+              //                     //           style: TextStyle(
+              //                     //             color: e.trend == "up"
+              //                     //                 ? Colors.green
+              //                     //                 : e.trend == "down"
+              //                     //                 ? Colors.red
+              //                     //                 : Colors.grey,
+              //                     //             fontWeight: FontWeight.bold,
+              //                     //             fontSize: isTablet ? 14 : 13,
+              //                     //           ),
+              //                     //         ),
+              //                     //         const SizedBox(width: 4),
+              //                     //         Icon(
+              //                     //           e.trend == "up"
+              //                     //               ? Icons.arrow_upward
+              //                     //               : e.trend == "down"
+              //                     //               ? Icons.arrow_downward
+              //                     //               : Icons.remove,
+              //                     //           size: isTablet ? 18 : 16,
+              //                     //           color: e.trend == "up"
+              //                     //               ? Colors.green
+              //                     //               : e.trend == "down"
+              //                     //               ? Colors.red
+              //                     //               : Colors.grey,
+              //                     //         ),
+              //                     //       ],
+              //                     //     ),
+              //                     //   ),
+              //                     // ),
+              //
+              //
+              //                     DataCell(
+              //                       Container(
+              //                         width: 34,
+              //                         height: 34,
+              //
+              //                         alignment: Alignment.center,
+              //
+              //                         decoration: BoxDecoration(
+              //                           color: e.rank == 1
+              //                               ? Colors.amber.shade100
+              //                               : e.rank == 2
+              //                               ? Colors.grey.shade300
+              //                               : e.rank == 3
+              //                               ? Colors.orange.shade100
+              //                               : Colors.blue.shade50,
+              //
+              //                           borderRadius: BorderRadius.circular(10),
+              //                         ),
+              //
+              //                         child: Text(
+              //                           e.rank.toString(),
+              //
+              //                           style: TextStyle(
+              //                             fontWeight: FontWeight.bold,
+              //
+              //                             color: e.rank == 1
+              //                                 ? Colors.orange
+              //                                 : e.rank == 2
+              //                                 ? Colors.black87
+              //                                 : e.rank == 3
+              //                                 ? Colors.deepOrange
+              //                                 : Colors.blue,
+              //                           ),
+              //                         ),
+              //                       ),
+              //                     ),
+              //                     DataCell(
+              //                       Row(
+              //                         children: [
+              //
+              //                           CircleAvatar(
+              //                             radius: 18,
+              //
+              //                             backgroundColor: Colors.blue.shade100,
+              //
+              //                             child: Text(
+              //                               e.salesPerson.isNotEmpty
+              //                                   ? e.salesPerson[0].toUpperCase()
+              //                                   : "?",
+              //
+              //                               style: const TextStyle(
+              //                                 fontWeight: FontWeight.bold,
+              //                                 color: Colors.black,
+              //                               ),
+              //                             ),
+              //                           ),
+              //
+              //                           const SizedBox(width: 10),
+              //
+              //                           Column(
+              //                             crossAxisAlignment: CrossAxisAlignment.start,
+              //                             mainAxisAlignment: MainAxisAlignment.center,
+              //
+              //                             children: [
+              //
+              //                               Text(
+              //                                 e.salesPerson,
+              //
+              //                                 style: TextStyle(
+              //                                   fontWeight: FontWeight.w600,
+              //                                   fontSize: isTablet ? 15 : 13,
+              //                                 ),
+              //                               ),
+              //
+              //                               const SizedBox(height: 2),
+              //
+              //                               Text(
+              //                                 "O: ${e.orders}   V: ${e.visits}",
+              //
+              //                                 style: TextStyle(
+              //                                   fontSize: isTablet ? 12 : 10,
+              //                                   color: Colors.black54,
+              //                                 ),
+              //                               ),
+              //                             ],
+              //                           ),
+              //                         ],
+              //                       ),
+              //                     ),
+              //                     // DataCell(
+              //                     //     Text(e.totalSales.toStringAsFixed(0))),
+              //
+              //
+              //
+              //
+              //                     if (model.selectedPeriod == "Daily")
+              //                       DataCell(
+              //                   Text(
+              //                       NumberFormat.compact().format(
+              //                       e.fullLastDaySales ?? 0,
+              //                         ),
+              //                   ),
+              //                       ),
+              //
+              //                     if (model.selectedPeriod == "Monthly")
+              //                       DataCell(
+              //                       Text(
+              //                       NumberFormat.compact().format(
+              //                         e.fullLastMonthSales ?? 0,
+              //                         ),
+              //                       ),
+              //                       ),
+              //
+              //                     if (model.selectedPeriod == "Yearly")
+              //                       DataCell(
+              //                       Text(
+              //                         NumberFormat.compact().format(
+              //                         e.fullLastYearSales ?? 0,
+              //                         ),
+              //                       ),
+              //                       ),
+              //
+              //                     if (model.selectedPeriod == "Daily")
+              //                       DataCell(
+              //                         Text(
+              //                           NumberFormat.compact().format(
+              //                             e.currentDaySales ?? 0,
+              //                           ),
+              //                           style: const TextStyle(
+              //                             fontWeight: FontWeight.bold,
+              //                           ),
+              //                         ),
+              //                       ),
+              //
+              //                     if (model.selectedPeriod == "Monthly")
+              //                       DataCell(
+              //                         Text(
+              //                           NumberFormat.compact().format(
+              //                             e.currentMonthSales ?? 0,
+              //                           ),
+              //                           style: const TextStyle(
+              //                             fontWeight: FontWeight.bold,
+              //                           ),
+              //                         ),
+              //                       ),
+              //
+              //                     if (model.selectedPeriod == "Yearly")
+              //                       DataCell(
+              //                         Text(
+              //                           NumberFormat.compact().format(
+              //                             e.currentYearSales ?? 0,
+              //                           ),
+              //                           style: const TextStyle(
+              //                             fontWeight: FontWeight.bold,
+              //                           ),
+              //                         ),
+              //                       ),
+              //
+              //                     DataCell(
+              //                       Container(
+              //                         padding: const EdgeInsets.symmetric(
+              //                           horizontal: 12,
+              //                           vertical: 8,
+              //                         ),
+              //                         decoration: BoxDecoration(
+              //                           color: (e.percentage ?? 0) > 25
+              //                               ? Colors.green.withOpacity(0.1)
+              //                               : (e.percentage ?? 0) >= 0
+              //                               ? Colors.orange.withOpacity(0.1)
+              //                               : Colors.red.withOpacity(0.1),
+              //
+              //                           borderRadius: BorderRadius.circular(10),
+              //                         ),
+              //
+              //                         child: Row(
+              //                           mainAxisSize: MainAxisSize.min,
+              //
+              //                           children: [
+              //
+              //                             Icon(
+              //                               (e.percentage ?? 0) >= 0
+              //                                   ? Icons.arrow_upward
+              //                                   : Icons.arrow_downward,
+              //
+              //                               size: 16,
+              //
+              //                               color: (e.percentage ?? 0) > 25
+              //                                   ? Colors.green
+              //                                   : (e.percentage ?? 0) >= 0
+              //                                   ? Colors.orange
+              //                                   : Colors.red,
+              //                             ),
+              //
+              //                             const SizedBox(width: 4),
+              //
+              //                             Text(
+              //                               "${e.percentage?.toStringAsFixed(1) ?? 0}%",
+              //
+              //                               style: TextStyle(
+              //                                 fontWeight: FontWeight.bold,
+              //
+              //                                 color: (e.percentage ?? 0) > 25
+              //                                     ? Colors.green
+              //                                     : (e.percentage ?? 0) >= 0
+              //                                     ? Colors.orange
+              //                                     : Colors.red,
+              //                               ),
+              //                             ),
+              //                           ],
+              //                         ),
+              //                       ),
+              //                     ),
+              //                     DataCell(
+              //                       Container(
+              //                         padding: const EdgeInsets.symmetric(
+              //                           horizontal: 10,
+              //                           vertical: 7,
+              //                         ),
+              //                         decoration: BoxDecoration(
+              //                           color: (e.percentage ?? 0) > 25
+              //                               ? Colors.green.withOpacity(0.15)
+              //                               : (e.percentage ?? 0) >= 0
+              //                               ? Colors.orange.withOpacity(0.15)
+              //                               : Colors.red.withOpacity(0.15),
+              //                           borderRadius: BorderRadius.circular(8),
+              //                         ),
+              //                         child: Text(
+              //                           (e.percentage ?? 0) > 25
+              //                               ? "HIGH"
+              //                               : (e.percentage ?? 0) >= 0
+              //                               ? "NEUTRAL"
+              //                               : "LOW",
+              //                           style: TextStyle(
+              //                             fontWeight: FontWeight.bold,
+              //                             color: (e.percentage ?? 0) > 25
+              //                                 ? Colors.green
+              //                                 : (e.percentage ?? 0) >= 0
+              //                                 ? Colors.orange
+              //                                 : Colors.red,
+              //                           ),
+              //                         ),
+              //                       ),
+              //                     ),
+              //                   ]))
+              //                       .toList(),
+              //                 ),
+              //               ),
+              //             ),
+              //           ),
+              //         ),
+              //       );
+              //     },
+              //   ),
+              // ),
+
+
+              SalesLeaderboardCard(
+                entries: model.dashboard.leaderboard ?? [],
+                selectedPeriod: model.selectedPeriod,
+                isBusy: model.isBusy,
+
+                onViewAll: () => Navigator.pushNamed(
+                  context,
+                  Routes.leaderboardScreen,
+                  arguments: model.selectedPeriod,
+                ),
               ),
-            ),
+
+              const SizedBox(height: 16),
+
+              const SizedBox(height: 16),
+
+              // _buildSectionCard(
+              //   title: "Territory Summary",
+              //
+              //   onViewAll: () => Navigator.pushNamed(
+              //     context,
+              //     Routes.territorySummaryScreen,
+              //     arguments: model.selectedPeriod,
+              //   ),
+              //
+              //   child: model.isBusy
+              //
+              //       ? const Center(
+              //     child: CircularProgressIndicator(),
+              //   )
+              //
+              //       : (model.dashboard.territory ?? []).isEmpty
+              //
+              //       ? const Center(
+              //     child: Text("No data available"),
+              //   )
+              //
+              //   :SizedBox(
+              //
+              //     height: 320,
+              //
+              //     child: Scrollbar(
+              //
+              //       thumbVisibility: true,
+              //
+              //       child: SingleChildScrollView(
+              //
+              //         scrollDirection: Axis.horizontal,
+              //
+              //         child: SingleChildScrollView(
+              //
+              //           scrollDirection: Axis.vertical,
+              //
+              //           child: DataTable(
+              //
+              //             columnSpacing: 32,
+              //
+              //             headingRowHeight: 52,
+              //
+              //             dataRowMinHeight: 60,
+              //
+              //             dataRowMaxHeight: 70,
+              //
+              //             headingRowColor:
+              //             MaterialStateProperty.all(
+              //               Colors.grey.shade100,
+              //             ),
+              //
+              //             columns: const [
+              //
+              //               DataColumn(
+              //                 label: Text(
+              //                   "Territory",
+              //                   style: TextStyle(
+              //                     fontWeight: FontWeight.bold,
+              //                   ),
+              //                 ),
+              //               ),
+              //
+              //               DataColumn(
+              //                 label: Text(
+              //                   "New",
+              //                   style: TextStyle(
+              //                     fontWeight: FontWeight.bold,
+              //                   ),
+              //                 ),
+              //               ),
+              //
+              //               DataColumn(
+              //                 label: Text(
+              //                   "Converted",
+              //                   style: TextStyle(
+              //                     fontWeight: FontWeight.bold,
+              //                   ),
+              //                 ),
+              //               ),
+              //
+              //               DataColumn(
+              //                 label: Text(
+              //                   "Leads",
+              //                   style: TextStyle(
+              //                     fontWeight: FontWeight.bold,
+              //                   ),
+              //                 ),
+              //               ),
+              //             ],
+              //
+              //             rows:
+              //
+              //             (model.dashboard.territory ?? [])
+              //
+              //                 .asMap()
+              //
+              //                 .entries
+              //
+              //                 .map((entry) {
+              //
+              //               final index = entry.key;
+              //
+              //               final e = entry.value;
+              //
+              //               final colors = [
+              //                 Colors.deepPurple,
+              //                 Colors.green,
+              //                 Colors.orange,
+              //                 Colors.blue,
+              //                 Colors.pink,
+              //                 Colors.teal,
+              //               ];
+              //
+              //               final color =
+              //               colors[index % colors.length];
+              //
+              //               return DataRow(
+              //
+              //                 cells: [
+              //
+              //                   DataCell(
+              //
+              //                     Row(
+              //
+              //                       children: [
+              //
+              //                         CircleAvatar(
+              //                           radius: 18,
+              //
+              //                           backgroundColor:
+              //                           color.withOpacity(0.15),
+              //
+              //                           child: Text(
+              //
+              //                             e.territory.isNotEmpty
+              //                                 ? e.territory[0]
+              //                                 .toUpperCase()
+              //                                 : "?",
+              //
+              //                             style: TextStyle(
+              //                               color: color,
+              //                               fontWeight:
+              //                               FontWeight.bold,
+              //                             ),
+              //                           ),
+              //                         ),
+              //
+              //                         const SizedBox(width: 10),
+              //
+              //                         Text(
+              //                           e.territory,
+              //                         ),
+              //                       ],
+              //                     ),
+              //                   ),
+              //
+              //                   DataCell(
+              //
+              //                     Text(
+              //                       e.newCustomers.toString(),
+              //
+              //                       style: const TextStyle(
+              //                         fontWeight:
+              //                         FontWeight.bold,
+              //                         color: Colors.blue,
+              //                       ),
+              //                     ),
+              //                   ),
+              //
+              //                   DataCell(
+              //
+              //                     Text(
+              //                       e.converted.toString(),
+              //
+              //                       style: const TextStyle(
+              //                         fontWeight:
+              //                         FontWeight.bold,
+              //                         color: Colors.green,
+              //                       ),
+              //                     ),
+              //                   ),
+              //
+              //                   DataCell(
+              //
+              //                     Text(
+              //                       e.leads.toString(),
+              //
+              //                       style: const TextStyle(
+              //                         fontWeight:
+              //                         FontWeight.bold,
+              //                         color: Colors.deepPurple,
+              //                       ),
+              //                     ),
+              //                   ),
+              //                 ],
+              //               );
+              //             })
+              //
+              //                 .toList(),
+              //           ),
+              //         ),
+              //       ),
+              //     ),
+              //   ),
+              // ),
+
+              TerritorySummaryCard(
+                entries: model.dashboard.territory ?? [],
+                isBusy: model.isBusy,
+
+                onViewAll: () => Navigator.pushNamed(
+                  context,
+                  Routes.territorySummaryScreen,
+                  arguments: model.selectedPeriod,
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              SizedBox(
+                height: 100,
+
+                child: ListView.builder(
+
+                  scrollDirection: Axis.horizontal,
+
+                  itemCount: 6,
+
+                  itemBuilder: (context, index) {
+
+                    final summaries = [
+
+                      {
+                        "title": "Visits",
+                        "value": model.dashboard.summary?.visit?.total ?? 0,
+                        "icon": Icons.location_on,
+                        "color": Colors.blue,
+                      },
+
+                      {
+                        "title": "Attendance",
+                        "value": model.dashboard.summary?.attendance?.total ?? 0,
+                        "icon": Icons.how_to_reg,
+                        "color": Colors.green,
+                      },
+
+                      {
+                        "title": "Leaves",
+                        "value": model.dashboard.summary?.leave?.total ?? 0,
+                        "icon": Icons.beach_access,
+                        "color": Colors.orange,
+                      },
+
+                      {
+                        "title": "Orders",
+                        "value": model.dashboard.summary?.orders?.total ?? 0,
+                        "icon": Icons.shopping_cart,
+                        "color": Colors.purple,
+                      },
+
+                      {
+                        "title": "Leads",
+                        "value": model.dashboard.summary?.leads?.total ?? 0,
+                        "icon": Icons.leaderboard,
+                        "color": Colors.redAccent,
+                      },
+
+                      {
+                        "title": "Tours",
+                        "value": model.dashboard.summary?.tours?.total ?? 0,
+                        "icon": Icons.location_on_outlined,
+                        "color": Colors.orangeAccent,
+                      }
+
+                    ];
+
+                    final summary = summaries[index];
+
+                    return Padding(
+
+                      padding: const EdgeInsets.only(right: 8),
+
+                      child: SizedBox(
+
+                        width: 120,
+
+                        child: MonthSummary(
+
+                          title: summary["title"]?.toString() ?? "",
+
+                          value: int.tryParse(
+                            summary["value"].toString(),
+                          ) ?? 0,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
 
 
           ]
@@ -1883,9 +1909,9 @@ class _HomePageState extends State<HomePage> {
     }
 
     final maxY = data
-            .map((e) => (e.visitCount ?? 0) + (e.tourCount ?? 0))
-            .fold<int>(0, (prev, el) => el > prev ? el : prev)
-            .toDouble() +
+        .map((e) => (e.visitCount ?? 0) + (e.tourCount ?? 0))
+        .fold<int>(0, (prev, el) => el > prev ? el : prev)
+        .toDouble() +
         1;
 
     return SizedBox(
@@ -1951,9 +1977,9 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
             topTitles:
-                const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            const AxisTitles(sideTitles: SideTitles(showTitles: false)),
             rightTitles:
-                const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            const AxisTitles(sideTitles: SideTitles(showTitles: false)),
           ),
         ),
       ),
@@ -2000,7 +2026,7 @@ class _HomePageState extends State<HomePage> {
 
   Widget weeklySummary(List<SalesPerson> data) {
     final totalVisits =
-        data.fold<int>(0, (sum, e) => sum + ((e.visitCount ?? 0) as int));
+    data.fold<int>(0, (sum, e) => sum + ((e.visitCount ?? 0) as int));
     final totalTours = data.fold<int>(0, (sum, e) => sum + (e.tourCount ?? 0));
 
     return Row(
@@ -2037,11 +2063,11 @@ class _HomePageState extends State<HomePage> {
           children: [
             Text(title,
                 style:
-                    const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+                const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
             const SizedBox(height: 6),
             Text(value,
                 style:
-                    const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
           ],
         ),
       ),
@@ -2197,21 +2223,22 @@ class CommissionDashboardCard extends StatelessWidget {
                     ),
                   ],
 
-                  const SizedBox(height: 16),
-
-                  _buildCustomerCommissionOpportunities(
-                    data,
-                    data.currency,
-                  ),
-
-                  const SizedBox(height: 16),
-                  _buildWeeklyHeader(),
-
-                  const SizedBox(height: 8),
-                  _buildWeeks(
-                    data.weeks,
-                    data.currency,
-                  ),
+                  // HOME CLEANUP: Customer commission opportunities and
+                  // weekly performance moved to the Analytics module.
+                  // Restore the calls below if these sections are needed
+                  // on Home again.
+                  // const SizedBox(height: 16),
+                  // _buildCustomerCommissionOpportunities(
+                  //   data,
+                  //   data.currency,
+                  // ),
+                  // const SizedBox(height: 16),
+                  // _buildWeeklyHeader(),
+                  // const SizedBox(height: 8),
+                  // _buildWeeks(
+                  //   data.weeks,
+                  //   data.currency,
+                  // ),
 
                   const SizedBox(height: 10),
                   _buildCommissionTotal(
@@ -3890,65 +3917,65 @@ class SalesLeaderboardCard extends StatelessWidget {
                 child: Column(
                   children: [
 
-                  // FIXED HEADER
-                  _TableHeader(
-                  labels: [
-                  'Rank',
-                  'Sales Person',
-                  _prevLabel,
-                  _currLabel,
-                  'Growth',
-                  'Status',
-                  ],
-                  flex: _flex,
-                ),
-
-                // SCROLLABLE ROWS
-                SizedBox(
-                  height: 300,
-
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.vertical,
-
-                    child: Column(
-                      children: List.generate(entries.length, (i) {
-
-                        final e = entries[i];
-                        final isLast = i == entries.length - 1;
-
-                        double prev = 0, curr = 0;
-
-                        if (selectedPeriod == 'Daily') {
-
-                          prev = e.sales.daily.previous;
-                          curr = e.sales.daily.current;
-
-                        } else if (selectedPeriod == 'Monthly') {
-
-                          prev = e.sales.monthly.previous;
-                          curr = e.sales.monthly.current;
-
-                        } else if (selectedPeriod == 'Custom Range') {
-
-                          prev = e.comparison.previousSales;
-                          curr = e.totalSales;
-
-                        } else {
-
-                          prev = e.sales.fiscal.previous;
-                          curr = e.sales.fiscal.current;
-                        }
-                        return _LeaderboardRow(
-                          entry: e,
-                          prevSales: prev,
-                          currSales: curr,
-                          isLast: isLast,
-                          flex: _flex,
-                        );
-                      }),
+                    // FIXED HEADER
+                    _TableHeader(
+                      labels: [
+                        'Rank',
+                        'Sales Person',
+                        _prevLabel,
+                        _currLabel,
+                        'Growth',
+                        'Status',
+                      ],
+                      flex: _flex,
                     ),
-                  ),
-                ),
+
+                    // SCROLLABLE ROWS
+                    SizedBox(
+                      height: 300,
+
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.vertical,
+
+                        child: Column(
+                          children: List.generate(entries.length, (i) {
+
+                            final e = entries[i];
+                            final isLast = i == entries.length - 1;
+
+                            double prev = 0, curr = 0;
+
+                            if (selectedPeriod == 'Daily') {
+
+                              prev = e.sales.daily.previous;
+                              curr = e.sales.daily.current;
+
+                            } else if (selectedPeriod == 'Monthly') {
+
+                              prev = e.sales.monthly.previous;
+                              curr = e.sales.monthly.current;
+
+                            } else if (selectedPeriod == 'Custom Range') {
+
+                              prev = e.comparison.previousSales;
+                              curr = e.totalSales;
+
+                            } else {
+
+                              prev = e.sales.fiscal.previous;
+                              curr = e.sales.fiscal.current;
+                            }
+                            return _LeaderboardRow(
+                              entry: e,
+                              prevSales: prev,
+                              currSales: curr,
+                              isLast: isLast,
+                              flex: _flex,
+                            );
+                          }),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -4027,56 +4054,56 @@ class TerritorySummaryCard extends StatelessWidget {
                 child: Column(
                   children: [
 
-                // FIXED HEADER
-                Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 13,
-                ),
+                    // FIXED HEADER
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 13,
+                      ),
 
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Color(0xFF6366F1),
-                      Color(0xFF8B5CF6),
-                    ],
-                  ),
-                ),
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            Color(0xFF6366F1),
+                            Color(0xFF8B5CF6),
+                          ],
+                        ),
+                      ),
 
-                child: Row(
-                  children: [
-                    _gradientHeader('Territory', flex: _flex[0]),
-                    _gradientHeader('New', flex: _flex[1], center: true),
-                    _gradientHeader('Converted', flex: _flex[2], center: true),
-                    _gradientHeader('Leads', flex: _flex[3], center: true),
-                  ],
-                ),
-              ),
+                      child: Row(
+                        children: [
+                          _gradientHeader('Territory', flex: _flex[0]),
+                          _gradientHeader('New', flex: _flex[1], center: true),
+                          _gradientHeader('Converted', flex: _flex[2], center: true),
+                          _gradientHeader('Leads', flex: _flex[3], center: true),
+                        ],
+                      ),
+                    ),
 
-              // SCROLLABLE ROWS
-              SizedBox(
-                height: 250,
+                    // SCROLLABLE ROWS
+                    SizedBox(
+                      height: 250,
 
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.vertical,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.vertical,
 
-                  child: Column(
-                    children: List.generate(entries.length, (i) {
+                        child: Column(
+                          children: List.generate(entries.length, (i) {
 
-                      final e = entries[i];
-                      final isLast = i == entries.length - 1;
-                      final color = _colors[i % _colors.length];
+                            final e = entries[i];
+                            final isLast = i == entries.length - 1;
+                            final color = _colors[i % _colors.length];
 
-                      return _TerritoryRow(
-                        entry: e,
-                        color: color,
-                        isLast: isLast,
-                        flex: _flex,
-                      );
-                    }),
-                  ),
-                ),
-              ),
+                            return _TerritoryRow(
+                              entry: e,
+                              color: color,
+                              isLast: isLast,
+                              flex: _flex,
+                            );
+                          }),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -4829,12 +4856,12 @@ class _QuickActionGridState extends State<QuickActionGrid>
       //   },
       {"label": "Visit", "icon": Iconsax.location, "route": Routes.visitScreen},
 
-        {
-          "label": "Sales Incentive",
-          "icon": Iconsax.money,
-          "route": Routes.salesIncentiveScreen
+      {
+        "label": "Sales Incentive",
+        "icon": Iconsax.money,
+        "route": Routes.salesIncentiveScreen
 
-        },
+      },
     ];
 
     // HR
@@ -4971,7 +4998,7 @@ class _QuickActionGridState extends State<QuickActionGrid>
   Widget _buildSectionCard(
       String title, List<Map<String, dynamic>> items, String query) {
     final filtered =
-        items.where((a) => a["label"].toLowerCase().contains(query)).toList();
+    items.where((a) => a["label"].toLowerCase().contains(query)).toList();
 
     return Container(
       margin: const EdgeInsets.only(bottom: 22),
@@ -4993,7 +5020,7 @@ class _QuickActionGridState extends State<QuickActionGrid>
         children: [
           Text(title,
               style:
-                  const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
           Container(height: 1, color: Colors.black12),
           const SizedBox(height: 14),
@@ -5241,7 +5268,7 @@ class _CheckInLockScreenState extends State<CheckInLockScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content:
-              Text(success ? "Check-in successful ✅" : "Check-in failed ❌"),
+          Text(success ? "Check-in successful ✅" : "Check-in failed ❌"),
           backgroundColor: success ? Colors.green : Colors.red,
         ),
       );
@@ -5316,17 +5343,17 @@ class _SwipeToConfirmState extends State<SwipeToConfirm> {
           Center(
             child: widget.processing
                 ? const SizedBox(
-                    height: 22,
-                    width: 22,
-                    child: CircularProgressIndicator(strokeWidth: 3),
-                  )
+              height: 22,
+              width: 22,
+              child: CircularProgressIndicator(strokeWidth: 3),
+            )
                 : Text(
-                    widget.text,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+              widget.text,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
 
           // 👉 Draggable button
@@ -5336,19 +5363,19 @@ class _SwipeToConfirmState extends State<SwipeToConfirm> {
               onHorizontalDragUpdate: widget.processing
                   ? null
                   : (details) {
-                      setState(() {
-                        _dragX += details.delta.dx;
-                        _dragX = _dragX.clamp(0, maxDrag);
-                      });
-                    },
+                setState(() {
+                  _dragX += details.delta.dx;
+                  _dragX = _dragX.clamp(0, maxDrag);
+                });
+              },
               onHorizontalDragEnd: widget.processing
                   ? null
                   : (_) {
-                      if (_dragX >= maxDrag * 0.9) {
-                        widget.onConfirm();
-                      }
-                      setState(() => _dragX = 0);
-                    },
+                if (_dragX >= maxDrag * 0.9) {
+                  widget.onConfirm();
+                }
+                setState(() => _dragX = 0);
+              },
               child: Container(
                 height: _buttonSize,
                 width: _buttonSize,
@@ -5579,7 +5606,7 @@ class _MeterReadingScreenState extends State<MeterReadingScreen>
             decoration: BoxDecoration(
               color: cs.primary.withOpacity(0.05),
               borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(20)),
+              const BorderRadius.vertical(top: Radius.circular(20)),
             ),
             child: Row(
               children: [
@@ -5591,7 +5618,7 @@ class _MeterReadingScreenState extends State<MeterReadingScreen>
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child:
-                      Icon(Icons.speed_rounded, color: cs.onPrimary, size: 18),
+                  Icon(Icons.speed_rounded, color: cs.onPrimary, size: 18),
                 ),
                 const SizedBox(width: 12),
                 Column(
@@ -5634,7 +5661,7 @@ class _MeterReadingScreenState extends State<MeterReadingScreen>
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
                       color:
-                          _hasValue ? cs.primary.withOpacity(0.5) : cs.outline,
+                      _hasValue ? cs.primary.withOpacity(0.5) : cs.outline,
                       width: 1.5,
                     ),
                   ),
@@ -5735,7 +5762,7 @@ class _MeterReadingScreenState extends State<MeterReadingScreen>
         width: double.infinity,
         child: ElevatedButton(
           onPressed:
-              _hasValue ? () => Navigator.pop(context, _controller.text) : null,
+          _hasValue ? () => Navigator.pop(context, _controller.text) : null,
           style: ElevatedButton.styleFrom(
             padding: const EdgeInsets.symmetric(vertical: 16),
             backgroundColor: cs.primary,
@@ -5833,28 +5860,28 @@ class _PhotoCaptureScreenState extends State<PhotoCaptureScreen> {
       body: Center(
         child: photo != null
             ? ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.file(photo!, fit: BoxFit.cover),
-              )
+          borderRadius: BorderRadius.circular(12),
+          child: Image.file(photo!, fit: BoxFit.cover),
+        )
             : Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: const [
-                  CircularProgressIndicator(color: Colors.blueAccent),
-                  SizedBox(height: 16),
-                  Text(
-                    "Opening Camera...",
-                    style: TextStyle(color: Colors.white70, fontSize: 18),
-                  ),
-                ],
-              ),
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: const [
+            CircularProgressIndicator(color: Colors.blueAccent),
+            SizedBox(height: 16),
+            Text(
+              "Opening Camera...",
+              style: TextStyle(color: Colors.white70, fontSize: 18),
+            ),
+          ],
+        ),
       ),
       floatingActionButton: photo == null
           ? FloatingActionButton(
-              onPressed: capturePhoto,
-              backgroundColor: Colors.blueAccent,
-              child:
-                  const Icon(Icons.camera_alt, color: Colors.white, size: 32),
-            )
+        onPressed: capturePhoto,
+        backgroundColor: Colors.blueAccent,
+        child:
+        const Icon(Icons.camera_alt, color: Colors.white, size: 32),
+      )
           : null,
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
@@ -5959,7 +5986,7 @@ class _LocationScreenState extends State<LocationScreen> {
         appBar: AppBar(
           title: Text("${widget.type} - Location",
               style:
-                  const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+              const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
         ),
         body: SafeArea(
           child: Stack(
@@ -6170,8 +6197,8 @@ class ProcessingScreen extends StatelessWidget {
               Text(
                 "Processing $type",
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const SizedBox(height: 6),
               const Text(
@@ -6193,28 +6220,84 @@ class _QuickActionCard extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final Color accentColor;
 
   const _QuickActionCard({
     required this.icon,
     required this.label,
     required this.onTap,
+    this.accentColor = const Color(0xFF2563EB),
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-        onTap: onTap,
-        child: Column(
-          children: [
-            CircleAvatar(
-              radius: 28,
-              backgroundColor: Colors.white,
-              child: Icon(icon, size: 28, color: Colors.black87),
+    return SizedBox(
+      width: 72,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 62,
+                  height: 62,
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: accentColor.withOpacity(0.12),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: accentColor.withOpacity(0.12),
+                        blurRadius: 12,
+                        offset: const Offset(0, 5),
+                      ),
+                      const BoxShadow(
+                        color: Color(0x0D0F172A),
+                        blurRadius: 5,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: accentColor.withOpacity(0.10),
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      icon,
+                      size: 27,
+                      color: accentColor,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Color(0xFF172033),
+                    fontSize: 11.5,
+                    height: 1.1,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 6),
-            Text(label, style: const TextStyle(fontSize: 13)),
-          ],
-        ));
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -6365,7 +6448,7 @@ class _CurrentLocationMapCardState extends State<CurrentLocationMapCard> {
       );
 
       _sub = Geolocator.getPositionStream(locationSettings: settings).listen(
-        (pos) {
+            (pos) {
           final now = DateTime.now();
           // ✅ throttle UI rebuilds
           if (now.difference(_lastUiUpdate) < _uiUpdateGap) return;
@@ -6479,29 +6562,29 @@ class _CurrentLocationMapCardState extends State<CurrentLocationMapCard> {
               child: _loading
                   ? const Center(child: CircularProgressIndicator())
                   : (_position == null)
-                      ? _LocationUnavailable(
-                          message: _error ??
-                              "Unable to fetch current location right now.",
-                          onRetry: _initAndTrack,
-                        )
-                      : GoogleMap(
-                          onMapCreated: (c) => _mapController = c,
-                          initialCameraPosition: CameraPosition(
-                            target: _position!,
-                            zoom: 16,
-                          ),
-                          markers: {
-                            Marker(
-                              markerId: const MarkerId("current"),
-                              position: _position!,
-                            ),
-                          },
-                          myLocationEnabled: true,
-                          myLocationButtonEnabled: false,
-                          zoomControlsEnabled: false,
-                          compassEnabled: false,
-                          mapToolbarEnabled: false,
-                        ),
+                  ? _LocationUnavailable(
+                message: _error ??
+                    "Unable to fetch current location right now.",
+                onRetry: _initAndTrack,
+              )
+                  : GoogleMap(
+                onMapCreated: (c) => _mapController = c,
+                initialCameraPosition: CameraPosition(
+                  target: _position!,
+                  zoom: 16,
+                ),
+                markers: {
+                  Marker(
+                    markerId: const MarkerId("current"),
+                    position: _position!,
+                  ),
+                },
+                myLocationEnabled: true,
+                myLocationButtonEnabled: false,
+                zoomControlsEnabled: false,
+                compassEnabled: false,
+                mapToolbarEnabled: false,
+              ),
             ),
           ),
         ],
@@ -6835,7 +6918,7 @@ class DistributorHomePage extends StatelessWidget {
           child: CircleAvatar(
             radius: 19,
             backgroundColor:
-                Theme.of(context).colorScheme.surfaceContainerHighest,
+            Theme.of(context).colorScheme.surfaceContainerHighest,
             child: Icon(
               Icons.password_outlined,
               size: 20,
