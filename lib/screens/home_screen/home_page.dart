@@ -35,6 +35,53 @@ import '../stock_screen/stock_screen.dart';
 import '../tracking_screen/background_service.dart';
 import '../tracking_screen/track_person_page.dart';
 
+Future<Position> getAttendanceLocation() async {
+  final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+  if (!serviceEnabled) {
+    throw Exception("Please enable GPS location and try again.");
+  }
+
+  var permission = await Geolocator.checkPermission();
+  if (permission == LocationPermission.denied) {
+    permission = await Geolocator.requestPermission();
+  }
+  if (permission == LocationPermission.denied) {
+    throw Exception("Location permission denied.");
+  }
+  if (permission == LocationPermission.deniedForever) {
+    throw Exception("Enable location permission from app settings.");
+  }
+
+  // 1st try — medium accuracy, 30s. Usually resolves in a few seconds.
+  try {
+    return await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.medium,
+      timeLimit: const Duration(seconds: 30),
+    );
+  } on TimeoutException {
+    // fall through
+  }
+
+  // 2nd try — low accuracy, 20s. Covers weak indoor signal.
+  try {
+    return await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.low,
+      timeLimit: const Duration(seconds: 20),
+    );
+  } on TimeoutException {
+    // fall through
+  }
+
+  // 3rd try — last known cached fix (instant if phone had any recent GPS use).
+  final last = await Geolocator.getLastKnownPosition();
+  if (last != null) return last;
+
+  throw Exception(
+    "Unable to determine your location. Please move near a window or open "
+        "area and try again.",
+  );
+}
+
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -243,86 +290,136 @@ class _HomePageState extends State<HomePage> {
                     /// Right side button
                     ElevatedButton(
                       onPressed: () async {
-                        final nextType = model.isCheckedIn ? "OUT" : "IN";
+                        if (model.loadingIn || model.loadingOut) return;
+
+                        final nextType =
+                        model.isCheckedIn ? "OUT" : "IN";
+
+                        final isOfficeEmployee =
+                            model.dashboard.isOfficeEmployee;
 
                         String? meterReading;
+                        File? photoFile;
+                        Position position;
 
-                        // ✅ Only require meter reading if tracking is enabled
-                        if (model.dashboard.trackingEnabled == true) {
-                          meterReading = await Navigator.push<String>(
-                            context,
-                            MaterialPageRoute(
-                              fullscreenDialog: true,
-                              builder: (_) =>
-                                  MeterReadingScreen(type: nextType),
+                        try {
+                          if (isOfficeEmployee) {
+                            // OFFICE EMPLOYEE
+                            // Direct GPS and attendance.
+                            position = await getAttendanceLocation();
+
+                          } else {
+                            // SALES PERSON - Existing process.
+
+                            if (model.dashboard.trackingEnabled == true) {
+                              meterReading = await Navigator.push<String>(
+                                context,
+                                MaterialPageRoute(
+                                  fullscreenDialog: true,
+                                  builder: (_) =>
+                                      MeterReadingScreen(type: nextType),
+                                ),
+                              );
+
+                              if (!mounted ||
+                                  meterReading == null ||
+                                  meterReading.isEmpty) {
+                                if (mounted) {
+                                  _showError(context, "Meter reading required");
+                                }
+                                return;
+                              }
+                            }
+
+                            if (!mounted) return;
+
+                            final photoPath = await Navigator.push<String>(
+                              context,
+                              MaterialPageRoute(
+                                fullscreenDialog: true,
+                                builder: (_) =>
+                                    PhotoCaptureScreen(type: nextType),
+                              ),
+                            );
+
+                            if (!mounted ||
+                                photoPath == null ||
+                                photoPath.isEmpty) {
+                              if (mounted) {
+                                _showError(context, "Photo capture cancelled");
+                              }
+                              return;
+                            }
+
+                            photoFile = File(photoPath);
+
+                            final selectedPosition =
+                            await Navigator.push<Position>(
+                              context,
+                              MaterialPageRoute(
+                                fullscreenDialog: true,
+                                builder: (_) =>
+                                    LocationScreen(type: nextType),
+                              ),
+                            );
+
+                            if (!mounted || selectedPosition == null) {
+                              if (mounted) {
+                                _showError(context, "Location access failed");
+                              }
+                              return;
+                            }
+
+                            position = selectedPosition;
+                          }
+
+                          if (!mounted) return;
+
+                          showDialog<void>(
+                            context: context,
+                            barrierDismissible: false,
+                            builder: (_) =>
+                                ProcessingScreen(type: nextType),
+                          );
+
+                          bool success = false;
+
+                          try {
+                            success = await model.employeeLog(
+                              nextType,
+                              context,
+                              photoFile: photoFile,
+                              meterReading: meterReading,
+                              position: position,
+                            );
+                          } finally {
+                            if (mounted) {
+                              Navigator.of(context, rootNavigator: true).pop();
+                            }
+                          }
+
+                          if (!mounted) return;
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                success
+                                    ? "Employee $nextType successful"
+                                    : "Failed to update log",
+                              ),
+                              backgroundColor:
+                              success ? Colors.green : Colors.red,
                             ),
                           );
 
-                          if (!mounted ||
-                              meterReading == null ||
-                              meterReading.isEmpty) {
-                            _showError(context, "Meter reading required");
-                            return;
+                        } catch (e) {
+                          if (mounted) {
+                            _showError(
+                              context,
+                              "Unable to complete attendance: $e",
+                            );
                           }
                         }
-
-                        final photoPath = await Navigator.push<String>(
-                          context,
-                          MaterialPageRoute(
-                            fullscreenDialog: true,
-                            builder: (_) => PhotoCaptureScreen(type: nextType),
-                          ),
-                        );
-                        if (!mounted ||
-                            photoPath == null ||
-                            photoPath.isEmpty) {
-                          _showError(context, "Photo capture cancelled");
-                          return;
-                        }
-                        final photoFile = File(photoPath);
-
-                        final position = await Navigator.push<Position>(
-                          context,
-                          MaterialPageRoute(
-                            fullscreenDialog: true,
-                            builder: (_) => LocationScreen(type: nextType),
-                          ),
-                        );
-                        if (!mounted || position == null) {
-                          _showError(context, "Location access failed");
-                          return;
-                        }
-
-                        // Processing overlay
-                        if (!mounted) return;
-                        showDialog(
-                          context: context,
-                          barrierDismissible: false,
-                          builder: (_) => ProcessingScreen(type: nextType),
-                        );
-
-                        final success = await model.employeeLog(
-                          nextType,
-                          context,
-                          photoFile: photoFile,
-                          meterReading: meterReading,
-                          position: position,
-                        );
-
-                        if (!mounted) return;
-                        Navigator.pop(context); // close processing
-
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(success
-                                ? "Employee $nextType successful"
-                                : "Failed to update log"),
-                            backgroundColor:
-                            success ? Colors.green : Colors.red,
-                          ),
-                        );
-
-                        model.notifyListeners();
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.redAccent,
@@ -5214,68 +5311,109 @@ class _CheckInLockScreenState extends State<CheckInLockScreen> {
     });
 
     try {
-      // 1️⃣ Meter reading
+      final isOfficeEmployee =
+          widget.model.dashboard.isOfficeEmployee;
+
       String? meterReading;
-      if (widget.model.dashboard.trackingEnabled == true) {
-        meterReading = await Navigator.push<String>(
+      File? photoFile;
+      Position position;
+
+      if (isOfficeEmployee) {
+        // OFFICE EMPLOYEE
+        // No meter, no camera, no map page.
+        position = await getAttendanceLocation();
+
+      } else {
+        // SALES PERSON - Existing workflow.
+
+        if (widget.model.dashboard.trackingEnabled == true) {
+          meterReading = await Navigator.push<String>(
+            context,
+            MaterialPageRoute(
+              fullscreenDialog: true,
+              builder: (_) =>
+              const MeterReadingScreen(type: "IN"),
+            ),
+          );
+
+          if (!mounted ||
+              meterReading == null ||
+              meterReading.isEmpty) {
+            return;
+          }
+        }
+
+        if (!mounted) return;
+
+        final photoPath = await Navigator.push<String>(
           context,
           MaterialPageRoute(
             fullscreenDialog: true,
-            builder: (_) => const MeterReadingScreen(type: "IN"),
+            builder: (_) =>
+            const PhotoCaptureScreen(type: "IN"),
           ),
         );
 
-        if (!mounted || meterReading == null) {
-          return _reset();
+        if (!mounted ||
+            photoPath == null ||
+            photoPath.isEmpty) {
+          return;
         }
+
+        photoFile = File(photoPath);
+
+        final selectedPosition =
+        await Navigator.push<Position>(
+          context,
+          MaterialPageRoute(
+            fullscreenDialog: true,
+            builder: (_) =>
+            const LocationScreen(type: "IN"),
+          ),
+        );
+
+        if (!mounted || selectedPosition == null) {
+          return;
+        }
+
+        position = selectedPosition;
       }
-      // 2️⃣ Photo
-      final photoPath = await Navigator.push<String>(
-        context,
-        MaterialPageRoute(
-          fullscreenDialog: true,
-          builder: (_) => const PhotoCaptureScreen(type: "IN"),
-        ),
-      );
-      if (!mounted || photoPath == null) return _reset();
 
-      // 3️⃣ Location
-      final position = await Navigator.push<Position>(
-        context,
-        MaterialPageRoute(
-          fullscreenDialog: true,
-          builder: (_) => const LocationScreen(type: "IN"),
-        ),
-      );
-      if (!mounted || position == null) return _reset();
+      if (!mounted) return;
 
-      // 4️⃣ Show processing overlay
-      if (mounted) {}
-
-      // 5️⃣ API call
+      // Same API call for both employee types.
       final success = await widget.model.employeeLog(
         "IN",
         context,
-        photoFile: File(photoPath),
+        photoFile: photoFile,
         meterReading: meterReading,
         position: position,
       );
 
       if (!mounted) return;
 
-      // 6️⃣ Hide overlay
-
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content:
-          Text(success ? "Check-in successful ✅" : "Check-in failed ❌"),
-          backgroundColor: success ? Colors.green : Colors.red,
+          content: Text(
+            success
+                ? "Check-in successful"
+                : "Check-in failed",
+          ),
+          backgroundColor:
+          success ? Colors.green : Colors.red,
         ),
       );
+
+      // HomePage rebuilds automatically when
+      // the ViewModel changes isCheckedIn to true.
+
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Error: $e")),
+          SnackBar(
+            content: Text("Check-in failed: $e"),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     } finally {

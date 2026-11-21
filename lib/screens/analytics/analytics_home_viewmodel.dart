@@ -9,6 +9,7 @@ import '../../model/analytics_filter.dart';
 /// data only after the user opens them.
 enum AnalyticsDestination {
   earningsTargets,
+  monthlyTerritoryTarget,
   salesPerformance,
   fieldPerformance,
   workActivity,

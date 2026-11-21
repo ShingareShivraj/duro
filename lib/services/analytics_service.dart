@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../model/analytics_filter.dart';
 import '../model/dashboard.dart';
 import 'home_services.dart';
-
+import '../model/analytics_filter.dart';
+import '../model/dashboard.dart';
+import '../model/monthly_territory_target.dart';
 /// Read-only, lazy-loading facade for the Sales Analytics feature.
 ///
 /// It reuses the currently working Home APIs and models. No commission or
@@ -17,6 +19,52 @@ class AnalyticsService {
   final Map<String, CommissionDashboard> _commissionCache =
       <String, CommissionDashboard>{};
   final Map<String, DashBoard> _dashboardCache = <String, DashBoard>{};
+  final Map<String, MonthlyTerritoryTarget> _territoryTargetCache = {};
+
+
+  Future<MonthlyTerritoryTarget> loadMonthlyTerritoryTarget({
+    required AnalyticsFilter filter,
+    bool forceRefresh = false,
+    bool showError = true,
+  }) async {
+    final selectedMonth = filter.monthStart;
+    final selectedSalesPerson = filter.salesPerson;
+
+    final monthKey =
+        '${selectedMonth.year}-${selectedMonth.month.toString().padLeft(2, '0')}';
+
+    final normalizedSalesPerson = selectedSalesPerson?.trim();
+
+    final cacheKey =
+        '$monthKey-${normalizedSalesPerson?.isNotEmpty == true ? normalizedSalesPerson : 'self'}';
+
+    if (!forceRefresh) {
+      final cached = _territoryTargetCache[cacheKey];
+
+      if (cached != null) {
+        return cached;
+      }
+    }
+
+    final rawData = await _homeServices.monthlyTerritoryTarget(
+      month: selectedMonth,
+      salesPerson: normalizedSalesPerson,
+      showError: showError,
+    );
+
+    if (rawData == null) {
+      throw const AnalyticsServiceException(
+        'Unable to load monthly territory targets.',
+      );
+    }
+
+    final result = MonthlyTerritoryTarget.fromJson(rawData);
+
+    _territoryTargetCache[cacheKey] = result;
+
+    return result;
+  }
+
 
   /// Loads monthly earnings, targets, customer opportunities, commission
   /// milestones and weekly commission data.
@@ -183,15 +231,30 @@ class AnalyticsService {
 
   /// Removes cached values for a particular filter after a manual refresh or
   /// when a caller knows that related ERPNext data has changed.
+
   void invalidate(AnalyticsFilter filter) {
     _commissionCache.remove(filter.commissionCacheKey);
     _dashboardCache.remove(filter.dashboardCacheKey);
+
+    final month = filter.monthStart;
+
+    final monthKey =
+        '${month.year}-${month.month.toString().padLeft(2, '0')}';
+
+    final normalizedSalesPerson = filter.salesPerson?.trim();
+
+    final territoryCacheKey =
+        '$monthKey-${normalizedSalesPerson?.isNotEmpty == true ? normalizedSalesPerson : 'self'}';
+
+    _territoryTargetCache.remove(territoryCacheKey);
   }
+
 
   /// Clears all in-memory analytics data, for example during logout.
   void clearCache() {
     _commissionCache.clear();
     _dashboardCache.clear();
+    _territoryTargetCache.clear();
   }
 }
 

@@ -21,6 +21,10 @@ class HomeServices {
       '/api/method/mobile.mobile_env.commission_dashboard'
       '.get_my_commission_dashboard';
 
+  static const String _monthlyTerritoryTargetEndpoint =
+      '/api/method/mobile.mobile_env.commission_dashboard'
+      '.get_my_monthly_territory_target';
+
   Future<DashBoard?> dashboard(
       String period, {
         DateTimeRange? range,
@@ -96,50 +100,97 @@ class HomeServices {
     return null;
   }
 
+
   Future<bool> employeeCheckin({
     required String logType,
     required String latitude,
     required String longitude,
-    required File photoFile,
+    File? photoFile,
     String? meterReading,
   }) async {
     try {
       final url =
           '${await geturl()}/api/method/mobile.mobile_env.app.create_employee_log';
 
-      final formData = FormData.fromMap({
+      final formMap = <String, dynamic>{
         "log_type": logType,
         "latitude": latitude,
         "longitude": longitude,
-        "meter_reading": meterReading,
-        "photo": await MultipartFile.fromFile(
+      };
+
+      if (meterReading != null && meterReading.trim().isNotEmpty) {
+        formMap["meter_reading"] = meterReading;
+      }
+
+      if (photoFile != null) {
+        formMap["photo"] = await MultipartFile.fromFile(
           photoFile.path,
-          filename: photoFile.path.split('/').last, // IMPORTANT
-        ),
-      });
+          filename: photoFile.path.split('/').last,
+        );
+      }
+
       final response = await _dio.post(
         url,
-        data: formData,
-        options: Options(headers: {
-          'Authorization': await getTocken(),
-        }),
+        data: FormData.fromMap(formMap),
+        options: Options(
+          headers: {
+            'Authorization': await getTocken(),
+          },
+        ),
       );
 
-      if (response.statusCode == 200 && response.data["message"] != null) {
-        _showToast(
-          response.data["message"].toString().toUpperCase(),
-          success: true,
-        );
-        return true;
-      } else {
-        _showToast("Unable to log employee check-in/out");
+      debugPrint("ATTENDANCE HTTP STATUS: ${response.statusCode}");
+      debugPrint("ATTENDANCE API RESPONSE: ${response.data}");
+
+      if (response.statusCode != 200) {
+        _showToast("Attendance request failed", isError: true);
+        return false;
       }
+
+      final body = response.data;
+
+      if (body is! Map) {
+        _showToast("Invalid attendance response", isError: true);
+        return false;
+      }
+
+      final rawStatus = body["status"];
+      final responseMessage = body["message"]?.toString() ?? "";
+
+      // Support explicit application status and the existing
+      // backend success message when status is not supplied.
+      final isSuccess = rawStatus != null
+          ? rawStatus.toString() == "200"
+          : responseMessage == "Employee Log Added";
+
+      if (isSuccess) {
+        debugPrint("ATTENDANCE API SUCCESS");
+        return true;
+      }
+
+      debugPrint("ATTENDANCE API FAILURE: $body");
+
+      _showToast(
+        responseMessage.isNotEmpty
+            ? responseMessage
+            : "Unable to record attendance",
+        isError: true,
+      );
+
+      return false;
     } on DioException catch (e) {
-      print(e.response);
-      _handleDioError(e.response, context: "employeeCheckin");
+      debugPrint("ATTENDANCE DIO ERROR: ${e.message}");
+      debugPrint("ATTENDANCE ERROR BODY: ${e.response?.data}");
+
+      _handleDioError(e, context: "employeeCheckin");
+      return false;
+    } catch (e) {
+      debugPrint("ATTENDANCE UNEXPECTED ERROR: $e");
+      _showToast("Attendance request failed", isError: true);
+      return false;
     }
-    return false;
   }
+
 
   Future<List<LeaveData>> fetchleavedata() async {
     try {
@@ -292,6 +343,91 @@ class HomeServices {
 
     return null;
   }
+
+
+  Future<Map<String, dynamic>?> monthlyTerritoryTarget({
+    DateTime? month,
+    String? salesPerson,
+    bool showError = true,
+  }) async {
+    try {
+      final selectedMonth = month ?? DateTime.now();
+
+      final queryParameters = <String, dynamic>{
+        'month': DateFormat('yyyy-MM-dd').format(
+          DateTime(selectedMonth.year, selectedMonth.month, 1),
+        ),
+      };
+
+      final normalizedSalesPerson = salesPerson?.trim();
+
+      if (normalizedSalesPerson != null &&
+          normalizedSalesPerson.isNotEmpty) {
+        queryParameters['sales_person'] = normalizedSalesPerson;
+      }
+
+      final response = await _dio.get(
+        '${await geturl()}$_monthlyTerritoryTargetEndpoint',
+        queryParameters: queryParameters,
+        options: Options(
+          headers: {
+            'Authorization': await getTocken(),
+          },
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        final responseBody = response.data;
+
+        if (responseBody is Map) {
+          final rawData = responseBody['data'];
+
+          if (rawData is Map) {
+            return Map<String, dynamic>.from(rawData);
+          }
+
+          if (showError) {
+            _showToast(
+              responseBody['message']?.toString() ??
+                  'Monthly territory target data is unavailable',
+              isError: true,
+            );
+          }
+        } else if (showError) {
+          _showToast(
+            'Invalid monthly territory target response',
+            isError: true,
+          );
+        }
+      } else if (showError) {
+        _showToast(
+          'Unable to load monthly territory targets',
+          isError: true,
+        );
+      }
+    } on DioException catch (error) {
+      if (showError) {
+        _handleDioError(
+          error,
+          context: 'monthlyTerritoryTarget',
+        );
+      } else {
+        _logger.e('[monthlyTerritoryTarget] ${error.message}');
+      }
+    } catch (error) {
+      if (showError) {
+        _handleDioError(
+          error,
+          context: 'monthlyTerritoryTarget',
+        );
+      } else {
+        _logger.e('[monthlyTerritoryTarget] $error');
+      }
+    }
+
+    return null;
+  }
+
 
   /// Handles DioException and logs properly
   void _handleDioError(dynamic error, {String? context}) {

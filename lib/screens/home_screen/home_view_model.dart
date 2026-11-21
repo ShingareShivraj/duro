@@ -513,49 +513,134 @@ class HomeViewModel extends BaseViewModel {
   }
 
   // ───────────────────────────────────────── CHECK-IN / OUT ─────────────────────────────────────────
+
   Future<bool> employeeLog(
       String logType,
       BuildContext context, {
-        required File photoFile,
+        File? photoFile,
         String? meterReading,
         required Position position,
       }) async {
+    if (loadingIn || loadingOut) return false;
+
     _setLoading(logType, true);
 
-    try {
-      final compressed = await FlutterImageCompress.compressAndGetFile(
-        photoFile.path,
-        "${photoFile.path}_compressed.jpg",
-        quality: 60,
-      );
+    bool serverSaved = false;
 
-      final success = await _service.employeeCheckin(
+    try {
+      final officeEmployee =
+          _dashboard?.isOfficeEmployee == true;
+
+      if (!officeEmployee && photoFile == null) {
+        Fluttertoast.showToast(msg: "Photo is required");
+        return false;
+      }
+
+      File? uploadPhoto;
+
+      if (!officeEmployee && photoFile != null) {
+        final compressed =
+        await FlutterImageCompress.compressAndGetFile(
+          photoFile.path,
+          "${photoFile.path}_compressed.jpg",
+          quality: 60,
+        );
+
+        uploadPhoto = File(
+          compressed?.path ?? photoFile.path,
+        );
+      }
+
+      // STEP 1: SAVE ATTENDANCE IN ERPNEXT
+      serverSaved = await _service.employeeCheckin(
         logType: logType,
         latitude: position.latitude.toString(),
         longitude: position.longitude.toString(),
-        meterReading: meterReading,
-        photoFile: File(compressed?.path ?? photoFile.path),
+        meterReading: officeEmployee ? null : meterReading,
+        photoFile: uploadPhoto,
       );
 
-      if (!success) return false;
-      final prefs = await SharedPreferences.getInstance();
-      if (logType == "IN") {
-        await prefs.setBool("is_checked_in", true);
-        await initializeService();
-      } else {
-        await prefs.setBool("is_checked_in", false);
-        final service = FlutterBackgroundService();
-        service.invoke("stopService");
-      }
-      _commit(() {
-        isCheckedIn = logType == "IN";
-        _cachedSpendHours = null;
-      });
+      debugPrint("EMPLOYEE LOG SERVER SAVED: $serverSaved");
 
-      _dashboard = await _service.dashboard(selectedPeriod);
+      if (!serverSaved) {
+        return false;
+      }
+
+      // STEP 2: UPDATE THE UI IMMEDIATELY
+      isCheckedIn = logType == "IN";
+      _cachedSpendHours = null;
+      notifyListeners();
+
+      // STEP 3: LOCAL STATE
+      // These operations must not reverse successful attendance.
+      try {
+        final prefs = await SharedPreferences.getInstance();
+
+        await prefs.setBool(
+          "is_checked_in",
+          logType == "IN",
+        );
+      } catch (e, st) {
+        _log.e(
+          "Attendance saved, but local storage update failed",
+          error: e,
+          stackTrace: st,
+        );
+      }
+
+      // STEP 4: BACKGROUND SERVICE
+      try {
+        if (logType == "IN") {
+          await initializeService();
+        } else {
+          final service = FlutterBackgroundService();
+          service.invoke("stopService");
+        }
+      } catch (e, st) {
+        _log.e(
+          "Attendance saved, but tracking service failed",
+          error: e,
+          stackTrace: st,
+        );
+      }
+
+      // STEP 5: DASHBOARD REFRESH
+      try {
+        final refreshedDashboard =
+        await _service.dashboard(selectedPeriod);
+
+        if (refreshedDashboard != null) {
+          _dashboard = refreshedDashboard;
+          notifyListeners();
+        }
+      } catch (e, st) {
+        _log.e(
+          "Attendance saved, but dashboard refresh failed",
+          error: e,
+          stackTrace: st,
+        );
+      }
+
+      debugPrint("EMPLOYEE LOG COMPLETED: $logType");
       return true;
-    } catch (e) {
-      Fluttertoast.showToast(msg: "Failed to record log");
+
+    } catch (e, stackTrace) {
+      _log.e(
+        "Employee log error",
+        error: e,
+        stackTrace: stackTrace,
+      );
+
+      if (serverSaved) {
+        // Server already confirmed attendance.
+        // Never show attendance failure for secondary errors.
+        return true;
+      }
+
+      Fluttertoast.showToast(
+        msg: "Unable to complete attendance",
+      );
+
       return false;
     } finally {
       _setLoading(logType, false);

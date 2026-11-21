@@ -16,6 +16,7 @@ class DashBoard {
   String? company;
   String? employeeImage;
   bool? isEmployee;
+  bool isOfficeEmployee = false;
 
   // 🔥 NEW FIELDS
   Summary? summary;
@@ -38,6 +39,7 @@ class DashBoard {
     this.company,
     this.employeeImage,
     this.isEmployee,
+    this.isOfficeEmployee = false,
     this.summary,
     this.territory,
     this.leaderboard,
@@ -68,6 +70,9 @@ class DashBoard {
     company = json['company'];
     employeeImage = json['employee_image'];
     isEmployee = json['is_employee'];
+    isOfficeEmployee =
+        json['is_office_employee'] == true ||
+            json['is_office_employee'] == 1;
 
     // 🔥 NEW SUMMARY
     summary =
@@ -113,6 +118,7 @@ class DashBoard {
     data['company'] = company;
     data['employee_image'] = employeeImage;
     data['is_employee'] = isEmployee;
+    data['is_office_employee'] = isOfficeEmployee;
 
     // 🔥 SAFE (NO toJson required)
     data['summary'] = summary;

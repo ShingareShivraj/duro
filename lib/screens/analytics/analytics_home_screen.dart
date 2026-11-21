@@ -4,6 +4,7 @@ import 'package:stacked/stacked.dart';
 import '../../../model/analytics_filter.dart';
 import 'analytics_home_viewmodel.dart';
 import 'earnings_targets_screen.dart';
+import 'monthly_territory_target_screen.dart';
 import 'sales_performance_screen.dart';
 import 'work_activity_screen.dart';
 
@@ -157,6 +158,7 @@ class _AnalyticsHomeScreenState extends State<AnalyticsHomeScreen>
     );
   }
 
+
   List<Widget> _buildDestinationCards(
       BuildContext context,
       AnalyticsHomeViewModel model,
@@ -177,8 +179,32 @@ class _AnalyticsHomeScreenState extends State<AnalyticsHomeScreen>
           EarningsTargetsScreen(initialFilter: model.filter),
         ),
       ),
+
+      // Monthly Territory Target
       _AnalyticsFeatureCard(
         number: '02',
+        title: 'Territory Targets',
+        subtitle:
+        'Monthly territory-wise lead targets and achievement',
+        icon: Icons.track_changes_rounded,
+        accent: const Color(0xFF08968A),
+        softColor: const Color(0xFFE5F7F4),
+        tags: const <String>[
+          'Monthly Target',
+          'Achievement',
+          'Territory',
+        ],
+        preview: const _TerritoryTargetPreview(),
+        onTap: () => _openScreen(
+          context,
+          MonthlyTerritoryTargetScreen(
+            initialFilter: model.filter,
+          ),
+        ),
+      ),
+
+      _AnalyticsFeatureCard(
+        number: '03',
         title: 'Sales Performance',
         subtitle: 'Sales trends, rankings and territory comparison',
         icon: Icons.show_chart_rounded,
@@ -191,8 +217,9 @@ class _AnalyticsHomeScreenState extends State<AnalyticsHomeScreen>
           SalesPerformanceScreen(initialFilter: model.filter),
         ),
       ),
+
       _AnalyticsFeatureCard(
-        number: '03',
+        number: '04',
         title: 'Work Activity',
         subtitle: 'Attendance, visits, tours, orders, leads and leaves',
         icon: Icons.dashboard_customize_rounded,
@@ -207,6 +234,7 @@ class _AnalyticsHomeScreenState extends State<AnalyticsHomeScreen>
       ),
     ];
   }
+
 
   Future<void> _openScreen(BuildContext context, Widget screen) async {
     await Navigator.of(context).push<void>(
@@ -673,6 +701,72 @@ class _MilestonePreview extends StatelessWidget {
     );
   }
 }
+
+class _TerritoryTargetPreview extends StatelessWidget {
+  const _TerritoryTargetPreview();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 54,
+      padding: const EdgeInsets.symmetric(
+        horizontal: 11,
+        vertical: 8,
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7F9FD),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          const Row(
+            children: <Widget>[
+              Icon(
+                Icons.flag_rounded,
+                size: 15,
+                color: Color(0xFF08968A),
+              ),
+              SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Monthly territory achievement',
+                  style: TextStyle(
+                    color: Color(0xFF14213D),
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Text(
+                'Target vs Actual',
+                style: TextStyle(
+                  color: Color(0xFF667085),
+                  fontSize: 9,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 9),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: const LinearProgressIndicator(
+              value: 0.65,
+              minHeight: 6,
+              backgroundColor: Color(0xFFDDEBE8),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                Color(0xFF08968A),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 
 class _MilestoneDot extends StatelessWidget {
   final bool active;
