@@ -480,6 +480,15 @@ class CommissionSummary {
   final String commissionStatus;
   final double targetRemaining;
   final bool targetAchieved;
+  final bool targetConfigured;
+  final bool monthlyIncentiveComplete;
+  final double? monthlyIncentive;
+  final double? quarterlyIncentiveRate;
+  final double? quarterlyEligibleIncentive;
+  final double? quarterlyPendingIncentive;
+  final double? quarterlyExpiredIncentive;
+  final double? totalCalculatedEligibleIncentive;
+  final String? unavailableReason;
 
   const CommissionSummary({
     required this.monthlyTarget,
@@ -495,6 +504,15 @@ class CommissionSummary {
     required this.commissionStatus,
     required this.targetRemaining,
     required this.targetAchieved,
+    this.targetConfigured = false,
+    this.monthlyIncentiveComplete = false,
+    this.monthlyIncentive,
+    this.quarterlyIncentiveRate,
+    this.quarterlyEligibleIncentive,
+    this.quarterlyPendingIncentive,
+    this.quarterlyExpiredIncentive,
+    this.totalCalculatedEligibleIncentive,
+    this.unavailableReason,
   });
 
   factory CommissionSummary.fromJson(Map<String, dynamic> json) {
@@ -525,6 +543,33 @@ class CommissionSummary {
       _commissionDouble(json['target_remaining']),
       targetAchieved:
       _commissionBool(json['target_achieved']),
+      targetConfigured:
+      _commissionBool(json['target_configured']),
+
+      monthlyIncentiveComplete:
+      _commissionBool(json['monthly_incentive_complete']),
+
+      monthlyIncentive:
+      _commissionNullableDouble(json['monthly_incentive']),
+
+      quarterlyIncentiveRate:
+      _commissionNullableDouble(json['quarterly_incentive_rate']),
+
+      quarterlyEligibleIncentive:
+      _commissionNullableDouble(json['quarterly_eligible_incentive']),
+
+      quarterlyPendingIncentive:
+      _commissionNullableDouble(json['quarterly_pending_incentive']),
+
+      quarterlyExpiredIncentive:
+      _commissionNullableDouble(json['quarterly_expired_incentive']),
+
+      totalCalculatedEligibleIncentive:
+      _commissionNullableDouble(
+          json['total_calculated_eligible_incentive']),
+
+      unavailableReason:
+      json['unavailable_reason']?.toString(),
     );
   }
 
@@ -797,6 +842,15 @@ class CommissionWeek {
       isCurrent: _commissionBool(json['is_current']),
     );
   }
+}
+double? _commissionNullableDouble(dynamic value) {
+  if (value == null) return null;
+
+  if (value is num) {
+    return value.toDouble();
+  }
+
+  return double.tryParse(value.toString());
 }
 
 double _commissionDouble(dynamic value) {

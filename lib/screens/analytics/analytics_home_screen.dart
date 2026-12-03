@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:stacked/stacked.dart';
 
 import '../../../model/analytics_filter.dart';
+import 'annual_territory_target_screen.dart';
 import 'analytics_home_viewmodel.dart';
 import 'earnings_targets_screen.dart';
 import 'monthly_territory_target_screen.dart';
 import 'sales_performance_screen.dart';
 import 'work_activity_screen.dart';
+import 'sales_incentive_settlement_screen.dart';
 
 class AnalyticsHomeScreen extends StatefulWidget {
   final AnalyticsFilter? initialFilter;
@@ -181,25 +183,45 @@ class _AnalyticsHomeScreenState extends State<AnalyticsHomeScreen>
       ),
 
       // Monthly Territory Target
+      // _AnalyticsFeatureCard(
+      //   number: '02',
+      //   title: 'Territory Targets',
+      //   subtitle:
+      //   'Monthly territory-wise lead targets and achievement',
+      //   icon: Icons.track_changes_rounded,
+      //   accent: const Color(0xFF08968A),
+      //   softColor: const Color(0xFFE5F7F4),
+      //   tags: const <String>[
+      //     'Monthly Target',
+      //     'Achievement',
+      //     'Territory',
+      //   ],
+      //   preview: const _TerritoryTargetPreview(),
+      //   onTap: () => _openScreen(
+      //     context,
+      //     MonthlyTerritoryTargetScreen(
+      //       initialFilter: model.filter,
+      //     ),
+      //   ),
+      // ),
+
       _AnalyticsFeatureCard(
         number: '02',
-        title: 'Territory Targets',
+        title: 'Annual Territory Targets',
         subtitle:
-        'Monthly territory-wise lead targets and achievement',
+        'Annual targets and customer activity by territory',
         icon: Icons.track_changes_rounded,
         accent: const Color(0xFF08968A),
         softColor: const Color(0xFFE5F7F4),
         tags: const <String>[
-          'Monthly Target',
+          'Fiscal Year',
           'Achievement',
           'Territory',
         ],
-        preview: const _TerritoryTargetPreview(),
+        preview: const SizedBox.shrink(),
         onTap: () => _openScreen(
           context,
-          MonthlyTerritoryTargetScreen(
-            initialFilter: model.filter,
-          ),
+          AnnualTerritoryTargetScreen(initialSalesPerson: model.filter.salesPerson),
         ),
       ),
 
@@ -230,6 +252,28 @@ class _AnalyticsHomeScreenState extends State<AnalyticsHomeScreen>
         onTap: () => _openScreen(
           context,
           WorkActivityScreen(initialFilter: model.filter),
+        ),
+      ),
+
+
+      _AnalyticsFeatureCard(
+        number: '05',
+        title: 'Sales Incentive Settlement',
+        subtitle: 'Monthly settlement, weekly advances and quarterly eligibility',
+        icon: Icons.account_balance_wallet_rounded,
+        accent: const Color(0xFF4F46E5),
+        softColor: const Color(0xFFEEF2FF),
+        tags: const <String>[
+          'Monthly',
+          'Weekly',
+          'Quarterly',
+        ],
+        preview: const SizedBox.shrink(),
+        onTap: () => _openScreen(
+          context,
+          SalesIncentiveSettlementScreen(
+            initialMonth: model.filter.monthStart,
+          ),
         ),
       ),
     ];

@@ -5,6 +5,7 @@ import '../model/dashboard.dart';
 import 'home_services.dart';
 import '../model/analytics_filter.dart';
 import '../model/dashboard.dart';
+import '../model/sales_incentive_settlement.dart';
 import '../model/monthly_territory_target.dart';
 /// Read-only, lazy-loading facade for the Sales Analytics feature.
 ///
@@ -22,6 +23,29 @@ class AnalyticsService {
   final Map<String, MonthlyTerritoryTarget> _territoryTargetCache = {};
 
 
+  Future<SalesIncentiveSettlement> loadSalesIncentiveSettlement({
+    DateTime? month,
+    DateTime? fromDate,
+    DateTime? toDate,
+    DateTime? receiptCutoffDate,
+    bool showError = false,
+  }) async {
+    final result = await _homeServices.salesIncentiveSettlement(
+      month: month,
+      fromDate: fromDate,
+      toDate: toDate,
+      receiptCutoffDate: receiptCutoffDate,
+      showError: showError,
+    );
+
+    if (result == null) {
+      throw const AnalyticsServiceException(
+        'Unable to load sales incentive settlement.',
+      );
+    }
+
+    return result;
+  }
   Future<MonthlyTerritoryTarget> loadMonthlyTerritoryTarget({
     required AnalyticsFilter filter,
     bool forceRefresh = false,

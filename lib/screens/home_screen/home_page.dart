@@ -143,7 +143,7 @@ class _HomePageState extends State<HomePage> {
           return DistributorHomePage();
         }
         // If NOT checked in -> show full-screen lock page
-        if (!model.isCheckedIn) {
+        if (!model.dashboard.isOfficeEmployee && !model.isCheckedIn) {
           return CheckInLockScreen(model: model);
         }
 
@@ -171,6 +171,7 @@ class _HomePageState extends State<HomePage> {
                 child: Image.asset(
                   'assets/images/Logo D CMYK.png',
                   width: 120,
+                  cacheWidth: 360,
                   fit: BoxFit.contain,
                   frameBuilder:
                       (context, child, frame, wasSynchronouslyLoaded) {
@@ -513,7 +514,10 @@ class _HomePageState extends State<HomePage> {
 
           const SizedBox(height: 12),
 
-          // Analytics navigation
+    if (model.dashboard.isOfficeEmployee)
+    _officeEmployeeGrid(context, model)
+    else ...[
+    // Analytics navigation
           Container(
             width: double.infinity,
             decoration: BoxDecoration(
@@ -1981,9 +1985,109 @@ class _HomePageState extends State<HomePage> {
             ],
 
 
-          ]
+          ],
+    ],
         ]),
       ),
+    );
+  }
+
+  Widget _officeEmployeeGrid(BuildContext context, HomeViewModel model) {
+    final actions = <Widget>[];
+
+    void addAction({
+      required String doctype,
+      required String label,
+      required IconData icon,
+      required VoidCallback onTap,
+    }) {
+      if (!model.isFormAvailableForDocType(doctype)) return;
+
+      actions.add(
+        Card(
+          margin: EdgeInsets.zero,
+          elevation: 0,
+          color: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: const BorderSide(color: Color(0xFFE2E8F0)),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 26, color: const Color(0xFF2563EB)),
+                  const SizedBox(height: 8),
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    void openScreen(WidgetBuilder builder) {
+      Navigator.of(context).push(MaterialPageRoute(builder: builder));
+    }
+
+    addAction(
+      doctype: 'Attendance',
+      label: 'Attendance',
+      icon: Iconsax.calendar,
+      onTap: () => openScreen((_) => AttendanceScreen()),
+    );
+    addAction(
+      doctype: 'Leave Application',
+      label: 'Leaves',
+      icon: Iconsax.briefcase,
+      onTap: () {
+        Navigator.pushNamed(context, Routes.listLeaveScreen);
+      },
+    );
+    addAction(
+      doctype: 'Attendance Request',
+      label: 'Attendance Request',
+      icon: Iconsax.document_text,
+      onTap: () => openScreen((_) => AttendanceRequestScreen()),
+    );
+    addAction(
+      doctype: 'Compensatory Leave Request',
+      label: 'Comp Off',
+      icon: Iconsax.receipt_add,
+      onTap: () => openScreen((_) => ListCompOffView()),
+    );
+    addAction(
+      doctype: 'Holiday List',
+      label: 'Holidays',
+      icon: Iconsax.calendar_search5,
+      onTap: () => openScreen((_) => HolidayScreen()),
+    );
+    // addAction(
+    //   doctype: 'Employee',
+    //   label: 'Profile',
+    //   icon: Iconsax.personalcard,
+    //   onTap: () => openScreen((_) => ProfileScreen()),
+    // );
+
+    if (actions.isEmpty) return const SizedBox.shrink();
+
+    return GridView.count(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisCount: 2,
+      crossAxisSpacing: 12,
+      mainAxisSpacing: 12,
+      mainAxisExtent: 120,
+      children: actions,
     );
   }
 

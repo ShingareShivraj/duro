@@ -152,19 +152,25 @@ class HomeViewModel extends BaseViewModel {
         _service.dashboard(selectedPeriod),
         _service.getEmpName(),
         _service.fetchRoles(),
-        _service.commissionDashboard(
-          month: selectedCommissionMonth,
-          showError: false,
-        ),
       ]);
 
+      final dashboardData = results[0] as DashBoard?;
+      final commissionData = dashboardData?.isOfficeEmployee == false
+          ? await _service.commissionDashboard(
+        month: selectedCommissionMonth,
+        showError: false,
+      )
+          : null;
+
       _commit(() {
-        _dashboard = results[0] as DashBoard?;
+        _dashboard = dashboardData;
+        _commissionDashboard = commissionData;
+
         employeeData = results[1] as EmpData?;
         availableDocTypes =
             (results[2] as List).map((e) => e.toString()).toList();
 
-        _commissionDashboard = results[3] as CommissionDashboard?;
+
 
         selectedCommissionSalesPerson =
             _commissionDashboard?.selectedSalesPerson?.name;
@@ -399,6 +405,7 @@ class HomeViewModel extends BaseViewModel {
     String? salesPerson,
     bool showError = true,
   }) async {
+    if (_dashboard?.isOfficeEmployee != false) return;
     final requestId = ++_commissionRequestId;
 
     commissionLoading = true;
@@ -461,20 +468,27 @@ class HomeViewModel extends BaseViewModel {
 
   Future<void> onRefresh() async {
     try {
-      final results = await Future.wait<dynamic>([
-        _service.dashboard(
-          selectedPeriod,
-          range: selectedRange,
-        ),
-        _service.commissionDashboard(
-          month: selectedCommissionMonth,
-          salesPerson: selectedCommissionSalesPerson,
-          showError: false,
-        ),
-      ]);
+      final dashboardData = await _service.dashboard(
+        selectedPeriod,
+        range: selectedRange,
+      );
 
-      final dashboardData = results[0] as DashBoard?;
-      final commissionData = results[1] as CommissionDashboard?;
+      final isOfficeEmployee =
+          (dashboardData ?? _dashboard)?.isOfficeEmployee;
+
+      final commissionData = isOfficeEmployee == false
+          ? await _service.commissionDashboard(
+        month: selectedCommissionMonth,
+        salesPerson: selectedCommissionSalesPerson,
+        showError: false,
+      )
+          : null;
+
+      if (isOfficeEmployee == true) {
+        _commissionDashboard = null;
+        selectedCommissionSalesPerson = null;
+        commissionError = null;
+      }
 
       if (dashboardData != null) {
         _dashboard = dashboardData;

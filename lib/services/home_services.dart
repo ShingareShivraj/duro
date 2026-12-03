@@ -9,6 +9,7 @@ import 'package:geolocation/model/leave_model.dart';
 import 'package:logger/logger.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../model/sales_incentive_settlement.dart';
 
 import '../constants.dart';
 import '../model/dashboard.dart';
@@ -429,6 +430,190 @@ class HomeServices {
   }
 
 
+  static const String _annualTerritoryTargetEndpoint =
+      '/api/method/mobile.mobile_env.commission_dashboard'
+      '.get_my_annual_territory_target';
+
+  Future<Map<String, dynamic>?> annualTerritoryTarget({
+    String? fiscalYear,
+    String? salesPerson,
+    bool showError = true,
+  }) async {
+    try {
+      final year = fiscalYear?.trim();
+      final queryParameters = <String, dynamic>{
+        if (year != null && year.isNotEmpty) 'fiscal_year': year,
+      };
+
+      final normalizedSalesPerson = salesPerson?.trim();
+
+      if (normalizedSalesPerson != null &&
+          normalizedSalesPerson.isNotEmpty) {
+        queryParameters['sales_person'] = normalizedSalesPerson;
+      }
+
+      final response = await _dio.get(
+        '${await geturl()}$_annualTerritoryTargetEndpoint',
+        queryParameters: queryParameters,
+        options: Options(
+          headers: {
+            'Authorization': await getTocken(),
+          },
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        final responseBody = response.data;
+
+        if (responseBody is Map) {
+          final message = responseBody['message'];
+          final rawData = responseBody['data'] ??
+              (message is Map ? message['data'] ?? message : null);
+
+          if (rawData is Map) {
+            return Map<String, dynamic>.from(rawData);
+          }
+
+          if (showError) {
+            _showToast(
+              responseBody['message']?.toString() ??
+                  'Annual territory target data is unavailable',
+              isError: true,
+            );
+          }
+        } else if (showError) {
+          _showToast(
+            'Invalid annual territory target response',
+            isError: true,
+          );
+        }
+      } else if (showError) {
+        _showToast(
+          'Unable to load annual territory targets',
+          isError: true,
+        );
+      }
+    } on DioException catch (error) {
+      if (showError) {
+        _handleDioError(
+          error,
+          context: 'annualTerritoryTarget',
+        );
+      } else {
+        _logger.e('[annualTerritoryTarget] ${error.message}');
+      }
+    } catch (error) {
+      if (showError) {
+        _handleDioError(
+          error,
+          context: 'annualTerritoryTarget',
+        );
+      } else {
+        _logger.e('[annualTerritoryTarget] $error');
+      }
+    }
+
+    return null;
+  }
+
+  static const String _salesIncentiveSettlementEndpoint =
+      '/api/method/mobile.mobile_env.commission_dashboard'
+      '.get_my_sales_incentive_settlement';
+
+  Future<SalesIncentiveSettlement?> salesIncentiveSettlement({
+    DateTime? month,
+    DateTime? fromDate,
+    DateTime? toDate,
+    DateTime? receiptCutoffDate,
+    bool showError = true,
+  }) async {
+    try {
+      if ((fromDate == null) != (toDate == null)) {
+        throw const FormatException(
+          'Both From Date and To Date are required.',
+        );
+      }
+
+      if (fromDate != null &&
+          toDate != null &&
+          fromDate.isAfter(toDate)) {
+        throw const FormatException(
+          'From Date cannot be after To Date.',
+        );
+      }
+
+      final response = await _dio.get(
+        '${await geturl()}$_salesIncentiveSettlementEndpoint',
+        queryParameters: {
+          if (fromDate != null && toDate != null) ...{
+            'from_date':
+            DateFormat('yyyy-MM-dd').format(fromDate),
+            'to_date':
+            DateFormat('yyyy-MM-dd').format(toDate),
+          } else if (month != null)
+            'month': DateFormat('yyyy-MM').format(month),
+
+          if (receiptCutoffDate != null)
+            'receipt_cutoff_date':
+            DateFormat('yyyy-MM-dd').format(
+              receiptCutoffDate,
+            ),
+        },
+        options: Options(
+          headers: {
+            'Authorization': await getTocken(),
+          },
+        ),
+      );
+
+      final body = response.data;
+
+      if (response.statusCode != 200 || body is! Map) {
+        throw const FormatException(
+          'Invalid sales incentive settlement response.',
+        );
+      }
+
+      final message = body['message'];
+
+      final payload = body['data'] ??
+          (message is Map
+              ? message['data'] ?? message
+              : null);
+
+      if (payload is! Map || payload['summary'] is! Map) {
+        if (showError) {
+          _showToast(
+            message is String && message.isNotEmpty
+                ? message
+                : 'Sales incentive settlement is unavailable.',
+            isError: true,
+          );
+        }
+
+        return null;
+      }
+
+      return SalesIncentiveSettlement.fromJson(
+        Map<String, dynamic>.from(payload),
+      );
+    } catch (error) {
+      if (showError) {
+        _handleDioError(
+          error,
+          context: 'salesIncentiveSettlement',
+        );
+      } else {
+        _logger.e(
+          '[salesIncentiveSettlement] Could not load settlement: $error',
+        );
+      }
+
+      return null;
+    }
+  }
+
+
   /// Handles DioException and logs properly
   void _handleDioError(dynamic error, {String? context}) {
     String message = "Unexpected error";
@@ -454,8 +639,8 @@ class HomeServices {
       backgroundColor: isError
           ? const Color(0xFFBA1A1A)
           : success
-              ? const Color.fromARGB(255, 26, 186, 29)
-              : const Color(0xFF666666),
+          ? const Color.fromARGB(255, 26, 186, 29)
+          : const Color(0xFF666666),
     );
   }
 }
